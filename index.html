@@ -123,6 +123,40 @@ input:checked+.segb{background:var(--card2);color:var(--txt)}
 #mform .ot,#mform .ot-b{display:none}
 #mform.is-tr .ot{display:inline}#mform.is-tr .ot-b{display:block}
 #mform.is-tr .oc,#mform.is-tr .oc-b{display:none}
+#game{position:fixed;inset:0;background:var(--bg);z-index:45;display:none}
+#game.open{display:block}
+.gwrap{max-width:560px;margin:0 auto;height:100%;display:flex;flex-direction:column;padding:calc(10px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom));gap:8px}
+.ghead{display:grid;grid-template-columns:44px 1fr 44px;align-items:center}
+.gicon{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--txt);font-size:20px;cursor:pointer}
+.gcards{display:grid;gap:8px}.gcards.n2{grid-template-columns:1fr 1fr}
+.gcard{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:10px 12px}
+.gcard.on{border-color:var(--grn);box-shadow:0 0 0 3px rgba(47,179,107,.15)}
+.grem{font-family:'Barlow Condensed';font-size:56px;font-weight:700;line-height:1;margin:4px 0;font-variant-numeric:tabular-nums}
+.gcards.n2 .grem{font-size:46px}
+.ghint{text-align:center;color:var(--gold);font-size:15px;min-height:20px}
+.ginput{display:flex;justify-content:space-between;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px 14px}
+.ginput div{font-family:'Barlow Condensed';font-size:38px;font-weight:700;font-variant-numeric:tabular-nums}
+.gquick{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.gq{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:10px 0;font-weight:700;font-size:15px;color:var(--txt);cursor:pointer}
+.gq.sel{background:var(--grn);color:#06140c;border-color:var(--grn)}
+.gpad{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;flex:1;min-height:220px}
+.gk{background:var(--card);border:1px solid var(--line);border-radius:12px;font-family:'Barlow Condensed';font-size:30px;font-weight:700;color:var(--txt);cursor:pointer}
+.gk:active,.gq:active{transform:scale(.97)}
+.gk2{color:var(--mut)}.gok{background:var(--grn);color:#06140c;border-color:var(--grn)}
+.gask{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center;z-index:46}
+.gaskin{background:var(--card);border:1px solid var(--line);border-radius:18px 18px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));width:100%;max-width:560px}
+.gopts{display:flex;gap:8px}.gopts .gq{flex:1;padding:14px 0}
+.tboard{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.tboard th{font-size:13px;padding:4px;border-radius:10px;width:42%}.tboard th.on{background:rgba(47,179,107,.15);color:var(--grn)}
+.tboard .tp{font-family:'Barlow Condensed';font-size:26px}
+.tboard td{text-align:center;padding:1px 0;border-top:1px solid var(--line);height:26px}.tboard td.tn{font-weight:700;color:var(--mut)}
+.tboard tr.dead td{opacity:.35}
+.tm{display:inline-block;min-width:22px;font-size:18px;font-weight:700}.tm.c{color:var(--grn)}
+.cdart{display:inline-block;min-width:34px;text-align:center;font-weight:700;background:var(--card2);border-radius:8px;padding:2px 4px;margin-left:4px}
+.tpad{grid-template-columns:repeat(4,1fr);min-height:150px}.tk{font-size:24px}
+.dbig{font-family:'Barlow Condensed';font-size:88px;font-weight:700;line-height:1;margin:6px 0;font-variant-numeric:tabular-nums}
+.dbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px;height:120px}.dbtns.three{grid-template-columns:1fr 1fr 1fr}.dbtns.four{grid-template-columns:repeat(4,1fr);height:96px}
+.dmis{background:#2a1714;border-color:#5a2a24;color:#f0b4aa}
 #toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:#eef0e8;color:#0d1210;font-weight:600;padding:10px 16px;border-radius:12px;opacity:0;transition:.25s;pointer-events:none;z-index:60;max-width:90vw;text-align:center;font-size:14px}
 #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 svg.trend text{fill:var(--mut);font-size:10px;font-family:Barlow}
@@ -140,6 +174,7 @@ svg.trend text{fill:var(--mut);font-size:10px;font-family:Barlow}
 </div>
 <nav class="tabs" id="nav"></nav>
 <div id="modal"><div class="sheet" id="sheet"></div></div>
+<div id="game"></div>
 <div id="toast"></div>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -422,12 +457,13 @@ function viewWeek(p){
   let h=`<div class="row between" style="margin-bottom:10px"><div><div class="sub">Hoi · <a href="#" data-act="logout" style="color:var(--mut)">wissel speler</a></div><div class="ttl" style="font-size:21px">${esc(p.name)}</div></div>${tot?`<div style="text-align:right"><div class="ttl">${dn}/${tot}</div><div class="sub">gedaan</div></div>`:''}</div>`;
   h+=weekbar();
   if(tot)h+=`<div style="margin:-4px 0 14px">${bar(dn/tot*100)}</div>`;
+  if(S.game&&!S.game.ended)h+=`<div class="card" style="border-color:var(--grn)"><div class="row between"><div><div class="b">Lopend: ${S.game.kind==='drill'?esc(S.game.ex.name):S.game.kind==='tactics'?'Tactics':S.game.start}</div><div class="sm mut">${S.game.kind==='drill'?esc(S.game.name):esc(S.game.sides.map(x=>x.name).join(' vs '))}</div></div><button class="btn sm" data-act="resume">Verder spelen</button></div></div>`;
   if(plan?.note)h+=`<div class="card capnote"><div class="lbl">Van de captain</div>${esc(plan.note)}</div>`;
   const card=it=>{
     const ex=S.exercises[it.exerciseId],t=Math.max(1,+it.times||1),d=doneCount(p.id,wi.key,it),ok=d>=t;
     return `<div class="card ${ok?'done':''}"><div class="row between"><div class="grow"><span class="badge ${ok?'g':''}">${ok?'✓ Klaar':KINDS[ex.kind]}</span>${it.extra?' <span class="badge">eigen keuze</span>':''}${it.meting?' <span class="badge" style="color:var(--gold);border-color:#5a4a18">'+esc(S.metingen[it.meting]?.name||'meting')+'</span>':''}<div class="ttl" style="margin-top:6px">${esc(ex.name)}</div></div><div class="ttl">${Math.min(d,t)}<span class="mut">/${t}</span></div></div>
     <div class="desc">${esc(cfgSummary(ex.kind,itemCfg(it)))}</div>${ex.desc?`<div class="desc">${esc(ex.desc)}</div>`:''}${it.note?`<div class="desc" style="color:var(--gold)">↳ ${esc(it.note)}</div>`:''}
-    <div class="row between" style="margin-top:10px"><div class="dots">${Array.from({length:t},(_,i)=>`<i class="${i<d?'on':''}"></i>`).join('')}</div><div class="row" style="gap:6px">${it.extra?`<button class="icon" data-act="delExtra" data-id="${esc(it.id)}" aria-label="Verwijderen">✕</button>`:''}<button class="btn sm ${ok?'ghost':''}" data-act="enter" data-item="${esc(it.id)}">Invullen</button></div></div></div>`;
+    <div class="row between" style="margin-top:10px"><div class="dots">${Array.from({length:t},(_,i)=>`<i class="${i<d?'on':''}"></i>`).join('')}</div><div class="row" style="gap:6px">${it.extra?`<button class="icon" data-act="delExtra" data-id="${esc(it.id)}" aria-label="Verwijderen">✕</button>`:''}${canPlay(ex)?`<button class="btn sm ${ok?'ghost':''}" data-act="play" data-item="${esc(it.id)}">▶ Start</button>`:''}<button class="btn sm ${ok||canPlay(ex)?'ghost':''}" data-act="enter" data-item="${esc(it.id)}">Invullen</button></div></div></div>`;
   };
   if(!items.length){
     const sug=S.weekOff>=0?suggestPlan(p.id):[];
@@ -439,6 +475,7 @@ function viewWeek(p){
   if(tot&&dn>=tot)h+=`<div class="card" style="border-color:var(--gold);text-align:center"><div class="ttl">💪 Weekplan klaar!</div><div class="sm mut" style="margin:4px 0 10px">Zin in meer? Kies zelf iets waar je aan wilt werken.</div><button class="btn" data-act="addExtra">+ Extra oefening</button></div>`;
   if(extras.length){h+=`<h2>Eigen extra's</h2>`;extras.forEach(it=>{h+=card(it)})}
   if(!items.length)h+=`<button class="btn ghost wide" data-act="addExtra" style="margin-top:4px">+ Eigen oefening toevoegen</button>`;
+  h+=`<button class="btn ghost wide" data-act="play" style="margin-top:8px">▶ Training starten (scorebord)</button>`;
   h+=`<button class="btn ghost wide" data-act="enterFree" style="margin-top:8px">+ Losse training invullen</button>`;
   const rs=S.results.filter(r=>r.playerId===p.id&&r.week===wi.key).sort(byNewest);
   h+=`<h2>Ingevuld deze week</h2>`+historyList(rs,r=>r.playerId===me()?.id||S.captain);
@@ -560,6 +597,7 @@ function render(){
   S.captain=!!(mp&&mp.captain);
   $('#hdrsub').textContent=S.captain?'Captain-modus':(mp?mp.name:'Training · Statistieken · Team');
   let h='';
+  if(S.demo)h+=`<div class="note"><b>Testversie</b>: voorbeelddata die alleen op dit apparaat blijft. Pincodes: Otte 1234 (captain), Piet 1111, Kees 2222, Bas 3333, Rik 4444. <a href="#" data-act="demoReset" style="color:inherit">Reset</a></div>`;
   if(S.loadNote)h+=`<div class="note">${esc(S.loadNote)}</div>`;
   if(S.tab==='cap'&&!S.captain)S.tab='week';
   if(S.tab==='week')h+=mp?viewWeek(mp):viewClaim();
@@ -804,8 +842,8 @@ function readStat(kind,pre,fd){
   if(s.hf!=null&&(s.hf<2||s.hf>170))return'Hoogste finish tussen 2 en 170.';
   return s;
 }
-function openAvond(id,newType){
-  const av=id?S.avonden[id]:null,pl=playersList();let type=av?.type||newType||'competitie';
+function openAvond(id,newType,draft){
+  const av=draft||(id?S.avonden[id]:null),pl=playersList();let type=av?.type||newType||'competitie';
   const opts=sel=>`<option value="">— kies —</option>`+pl.map(p=>`<option value="${esc(p.id)}" ${p.id===sel?'selected':''}>${esc(p.name)}</option>`).join('');
   const legSel=(name,v)=>`<select name="${name}"><option value="" ${v==null?'selected':''}>–</option>${[0,1,2].map(n=>`<option value="${n}" ${v===n?'selected':''}>${n}</option>`).join('')}</select>`;
   const side=(slot,kind,sd,s)=>{
@@ -814,7 +852,7 @@ function openAvond(id,newType){
   };
   const pjs=Object.fromEntries((av?.partijen||[]).map(p=>[p.slot,p]));
   const blocks=SLOTS.map(([slot,kind,label])=>{const pj=pjs[slot];
-    return `<details class="pj" ${pj?'':''}><summary><span class="b">${label}</span><span class="sm mut" id="sum_${slot}">${pj?pj.a.legs+'–'+pj.b.legs:'nog leeg'}</span></summary>
+    return `<details class="pj" ${draft&&pj&&draft._lastSlot===slot?'open':''}><summary><span class="b">${label}</span><span class="sm mut" id="sum_${slot}">${pj&&pj.a.legs!=null&&pj.b.legs!=null?pj.a.legs+'–'+pj.b.legs:'nog leeg'}</span></summary>${kind!=='team'?`<button type="button" class="btn sm ghost" style="margin-top:10px" data-act="avLive" data-slot="${slot}">▶ Live scoren</button>`:''}
     <div class="lbl" style="color:var(--grn);margin-top:10px"><span class="oc">Wij</span><span class="ot">Team A</span></div>${side(slot,kind,pj?.a,'a')}
     <div class="ot-b"><div class="lbl" style="color:var(--red);margin-top:14px">Team B</div>${side(slot,kind,pj?.b,'b')}</div>
     <div class="grid2" style="margin-top:4px">${fld('Legs <span class="oc">wij</span><span class="ot">A</span>',legSel(slot+'_la',pj?pj.a.legs:null))}${fld('Legs <span class="oc">zij</span><span class="ot">B</span>',legSel(slot+'_lb',pj?pj.b.legs:null))}</div></details>`}).join('');
@@ -845,7 +883,7 @@ function openAvond(id,newType){
     }
     if(!partijen.length)return'Vul minimaal één partij in.';
     const doc={type:t,date:fd.get('date')||today(),opponent:t==='competitie'?String(fd.get('opponent')||'').trim():'',home:t==='competitie'?fd.get('home')!=='0':null,note:String(fd.get('note')||'').trim(),partijen,createdAt:av?.createdAt||new Date().toISOString()};
-    const aid=av?.id||uid('av-');
+    const aid=(draft?draft._id:av?.id)||uid('av-');
     const ok=await save(()=>S.db.doc('avonden/'+aid).set(doc));if(!ok)return'Opslaan mislukt.';
     toast('Avond opgeslagen: '+avScore(doc).w+'–'+avScore(doc).l);return null;
   },(e,f)=>{
@@ -853,6 +891,7 @@ function openAvond(id,newType){
     const m=/^(\w+?)_l[ab]$/.exec(e.target.name||'');if(m){const a=f.elements[m[1]+'_la'].value,b=f.elements[m[1]+'_lb'].value;const el=document.getElementById('sum_'+m[1]);if(el)el.textContent=(a===''&&b==='')?'nog leeg':(a||'–')+'–'+(b||'–')}
   });
   if(type==='training')$('#mform').classList.add('is-tr');
+  $('#mform').dataset.avid=(draft?draft._id:id)||'';
 }
 
 const DEFAULT_EXERCISES={
@@ -964,6 +1003,349 @@ async function copyRoundup(){
   toast('Kopiëren lukte niet automatisch: selecteer de tekst en kopieer handmatig.');
 }
 
+/* ---------- stap 3: zelf scoren ---------- */
+const IMPOSSIBLE=new Set([163,166,169,172,173,175,176,178,179]);
+const NO_CO=new Set([169,168,166,165,163,162,159]);
+const CO_CACHE={};
+function checkoutHint(r){
+  if(r>170||r<2||NO_CO.has(r))return'';
+  if(CO_CACHE[r]!==undefined)return CO_CACHE[r];
+  const dbl=[];const dPref=[16,20,8,18,12,10,4,6,14,2,19,17,15,13,11,9,7,5,3,1];
+  dPref.forEach((n,i)=>dbl.push({l:'D'+n,v:2*n,p:i*2}));dbl.splice(7,0,{l:'Bull',v:50,p:14});
+  const setup=[];for(let n=20;n>=10;n--)setup.push({l:'T'+n,v:3*n});for(let n=20;n>=1;n--)setup.push({l:String(n),v:n});setup.push({l:'25',v:25},{l:'Bull',v:50});for(let n=9;n>=1;n--)setup.push({l:'T'+n,v:3*n});
+  let best=null;const consider=(darts,pen,labels)=>{const s=darts*1000+pen;if(!best||s<best.s)best={s,labels}};
+  dbl.forEach(d=>{if(d.v===r)consider(1,d.p,[d.l])});
+  if(!best)setup.forEach((a,ia)=>dbl.forEach(d=>{if(a.v+d.v===r)consider(2,ia+d.p,[a.l,d.l])}));
+  if(!best)setup.forEach((a,ia)=>setup.forEach((b,ib)=>{if(ib<ia)return;const rest=r-a.v-b.v;if(rest<2)return;dbl.forEach(d=>{if(d.v===rest)consider(3,ia+ib+d.p,[a.l,b.l,d.l])})}));
+  return CO_CACHE[r]=best?best.labels.join(' · '):'';
+}
+const GKEY='dthq_game_v2';
+function saveGame(){try{S.game?localStorage.setItem(GKEY,JSON.stringify(S.game)):localStorage.removeItem(GKEY)}catch(e){}}
+function loadGame(){try{const g=JSON.parse(localStorage.getItem(GKEY)||'null');return g&&!g.saved?g:null}catch(e){return null}}
+const TAC=[20,19,18,17,16,15,14,13,12,11,10,25];
+const isBobs=ex=>!!ex&&ex.kind==='custom'&&/bob/i.test(ex.name||'');
+const canPlay=ex=>!!ex&&(['x01','tactics','doubles','scoring','checkout'].includes(ex.kind)||isBobs(ex));
+
+/* -- match-model (501 + tactics): zijden met spelers -- */
+function newMatch(kind,o){
+  const players=[];o.sides.forEach((s,si)=>s.members.forEach(m=>players.push({pid:m.pid||null,name:m.name,side:si})));
+  return{id:uid('g'),kind,start:o.start||501,legsTarget:o.legsTarget||1,sides:o.sides.map(s=>({name:s.name})),players,
+    legs:[{starter:0,turns:[],winner:null,cur:[]}],planItemId:o.planItemId||null,planWeek:o.planWeek||null,ctx:o.ctx||null,
+    input:'',ask:null,ended:false,mult:1,startedAt:new Date().toISOString()};
+}
+const gLeg=()=>S.game.legs[S.game.legs.length-1];
+function gOrder(g){g=g||S.game;const by=g.sides.map((_,si)=>g.players.map((p,i)=>p.side===si?i:-1).filter(i=>i>=0));const mx=Math.max(...by.map(s=>s.length));const o=[];for(let k=0;k<mx;k++)by.forEach(s=>{if(s[k]!=null)o.push(s[k])});return o}
+function gThrower(){const g=S.game,leg=gLeg(),o=gOrder(g);return o[(leg.starter+leg.turns.length)%o.length]}
+const sideOf=i=>S.game.players[i].side;
+const sideLegs=s=>S.game.legs.filter(l=>l.winner===s).length;
+function gRemaining(i,leg){leg=leg||gLeg();const s=sideOf(i);return S.game.start-leg.turns.filter(t=>sideOf(t.p)===s).reduce((a,t)=>a+t.score,0)}
+function gOver(){const g=S.game;if(g.sides.length===1)return g.legs.filter(l=>l.winner!=null).length>=g.legsTarget;return g.sides.some((_,s)=>sideLegs(s)>=g.legsTarget)}
+function gNextLeg(prev){const g=S.game,o=gOrder(g);g.legs.push({starter:g.sides.length===1?0:(prev.starter+1)%o.length,turns:[],winner:null,cur:[]})}
+function gStats(i){
+  const g=S.game,side=sideOf(i),solo1=g.players.filter(p=>p.side===side).length===1;
+  const o={points:0,darts:0,f9p:0,f9d:0,dad:0,co:0,t100:0,t140:0,t180:0,hf:null,best:null,legsWon:sideLegs(side),legsDone:0,rounds:0,marks:0};
+  g.legs.forEach(leg=>{if(leg.winner!=null)o.legsDone++;
+    if(g.kind==='tactics'){const r=tacReplay(leg);o.rounds+=r.rounds[i]||0;o.marks+=r.marks[i]||0;return}
+    const ts=leg.turns.filter(t=>t.p===i);let dl=0;
+    ts.forEach((t,k)=>{o.points+=t.score;o.darts+=t.darts;dl+=t.darts;if(k<3){o.f9p+=t.score;o.f9d+=t.darts}o.dad+=t.dad||0;
+      if(t.score>=180)o.t180++;else if(t.score>=140)o.t140++;else if(t.score>=100)o.t100++;if(t.co){o.co++;o.hf=Math.max(o.hf||0,t.r0)}});
+    if(leg.winner===side&&solo1)o.best=o.best==null?dl:Math.min(o.best,dl)});
+  o.avg=o.darts?o.points/o.darts*3:null;o.f9=o.f9d?o.f9p/o.f9d*3:null;o.mpr=o.rounds?o.marks/o.rounds:null;
+  return o;
+}
+
+/* -- tactics -- */
+function tacApply(st,side,t,m,nSides){
+  if(t==null)return 0;const all=st.every(s=>s.m[t]>=3);if(all)return 0;
+  const add=Math.min(m,Math.max(0,3-st[side].m[t]));st[side].m[t]+=add;let counted=add;const extra=m-add;
+  if(extra>0&&nSides>1&&st.some((s,k)=>k!==side&&s.m[t]<3)){st[side].pts+=extra*t;counted+=extra}
+  return counted;
+}
+function tacReplay(leg){
+  const g=S.game,n=g.sides.length;const st=g.sides.map(()=>({m:Object.fromEntries(TAC.map(t=>[t,0])),pts:0}));const marks={},rounds={};
+  leg.turns.forEach(t=>{const sd=sideOf(t.p);rounds[t.p]=(rounds[t.p]||0)+1;t.darts.forEach(d=>{marks[t.p]=(marks[t.p]||0)+tacApply(st,sd,d.t,d.m,n)})});
+  const cp=leg.winner==null?gThrower():null;(leg.cur||[]).forEach(d=>{tacApply(st,sideOf(cp),d.t,d.m,n)});
+  return{st,marks,rounds};
+}
+function tacWon(st,side){const n=st.length;if(!TAC.every(t=>st[side].m[t]>=3))return false;return n===1||st.every((s,k)=>k===side||st[side].pts>=s.pts)}
+function tacDart(t){
+  const g=S.game,leg=gLeg();if(g.ended)return;
+  if(t===25&&g.mult===3){toast('Triple bull bestaat niet.');return}
+  leg.cur.push({t,m:t==null?0:g.mult});g.mult=1;
+  const p=gThrower(),r=tacReplay(leg);
+  if(tacWon(r.st,sideOf(p))){leg.turns.push({p,darts:leg.cur});leg.cur=[];leg.winner=sideOf(p);
+    if(gOver()){g.ended=true;toast('Klaar! 🎯')}else{gNextLeg(leg);toast((g.sides.length>1?g.sides[sideOf(p)].name:'Potje')+' wint dit potje!')}}
+  else if(leg.cur.length>=3){leg.turns.push({p,darts:leg.cur});leg.cur=[]}
+  saveGame();renderGame();
+}
+function tacNext(){const g=S.game,leg=gLeg();const p=gThrower();while(leg.cur.length<3)leg.cur.push({t:null,m:0});leg.turns.push({p,darts:leg.cur});leg.cur=[];saveGame();renderGame()}
+const markIcon=m=>m>=3?'<span class="tm c">⊗</span>':m===2?'<span class="tm">✕</span>':m===1?'<span class="tm">/</span>':'<span class="tm"></span>';
+function renderTactics(){
+  const g=S.game,leg=gLeg(),p=gThrower(),r=tacReplay(leg),n=g.sides.length;
+  const head=gHead(`Tactics · potje ${g.legs.length}`,n===1?`${g.legs.filter(l=>l.winner!=null).length}/${g.legsTarget} potjes`:'First to '+g.legsTarget);
+  const board=`<table class="tboard">${n>1?`<tr><th class="${sideOf(p)===0?'on':''}">${esc(g.sides[0].name)}<div class="tp">${r.st[0].pts}</div>${n>1?`<div class="xs mut">${sideLegs(0)} potjes</div>`:''}</th><th></th><th class="${sideOf(p)===1?'on':''}">${esc(g.sides[1].name)}<div class="tp">${r.st[1].pts}</div><div class="xs mut">${sideLegs(1)} potjes</div></th></tr>`:''}
+    ${TAC.map(t=>{const dead=r.st.every(s=>s.m[t]>=3);return `<tr class="${dead?'dead':''}"><td>${markIcon(r.st[0].m[t])}</td><td class="tn">${t===25?'Bull':t}</td>${n>1?`<td>${markIcon(r.st[1].m[t])}</td>`:''}</tr>`}).join('')}</table>`;
+  const st=gStats(p);
+  const cur=[0,1,2].map(i=>{const d=leg.cur[i];return `<span class="cdart">${d?(d.t==null?'–':(['','S','D','T'][d.m])+(d.t===25?'B':d.t)):'·'}</span>`}).join('');
+  const mult=[[1,'Enkel'],[2,'Dubbel'],[3,'Triple']].map(([m,l])=>`<button class="gq ${g.mult===m?'sel':''}" data-act="tMult" data-m="${m}">${l}</button>`).join('');
+  const nums=TAC.map(t=>`<button class="gk tk" data-act="tDart" data-t="${t}">${t===25?'Bull':t}</button>`).join('');
+  return `<div class="gwrap">${head}<div class="row between sm"><span><b>${esc(g.players[p].name)}</b> gooit · MPR ${fmt(st.mpr,2)}</span><span>${cur}</span></div>${board}
+   <div class="gopts">${mult}</div><div class="gpad tpad">${nums}</div><div class="gopts"><button class="gq" data-act="tDart" data-t="miss">Mis</button><button class="gq" data-act="tNext">Volgende beurt ›</button></div></div>`;
+}
+
+/* -- 501 -- */
+function gHead(title,sub){return `<div class="ghead"><button class="gicon" data-act="gStop" aria-label="Stoppen">✕</button><div class="center"><b>${title}</b><div class="sub">${sub}</div></div><button class="gicon" data-act="gUndo" aria-label="Ongedaan maken">↶</button></div>`}
+function render501(){
+  const g=S.game,leg=gLeg(),cur=gThrower(),n=g.sides.length;
+  const head=gHead(`${g.start} · Leg ${g.legs.length}`,n===1?`Solo · ${g.legs.filter(l=>l.winner!=null).length}/${g.legsTarget} legs`:'First to '+g.legsTarget);
+  const cards=g.sides.map((sd,si)=>{const mem=g.players.map((p,i)=>({p,i})).filter(x=>x.p.side===si);const r=gRemaining(mem[0].i);const active=sideOf(cur)===si;
+    const last=leg.turns.filter(t=>sideOf(t.p)===si).slice(-1)[0];const st=gStats(active?cur:mem[0].i);
+    return `<div class="gcard ${active?'on':''}"><div class="row between"><b>${esc(sd.name)}</b>${n>1?`<span class="badge">${sideLegs(si)} legs</span>`:''}</div><div class="grem">${r}</div><div class="xs mut">${mem.length>1?(active?'gooit: '+esc(g.players[cur].name)+' · ':''):''}${mem[0].p.pid||mem.length>1?'gem '+fmt(st.avg)+' · ':''}${last?'laatst '+(last.bust?'bust':last.score):'&nbsp;'}</div></div>`}).join('');
+  const r=gRemaining(cur),hint=checkoutHint(r);
+  const pad=[1,2,3,4,5,6,7,8,9].map(k=>`<button class="gk" data-act="gKey" data-k="${k}">${k}</button>`).join('')+`<button class="gk gk2" data-act="gKey" data-k="del">⌫</button><button class="gk" data-act="gKey" data-k="0">0</button><button class="gk gok" data-act="gKey" data-k="ok">OK</button>`;
+  const quick=[26,41,45,60,81,85,100,140,180].map(v=>`<button class="gq" data-act="gQuick" data-v="${v}">${v}</button>`).join('')+`<button class="gq" data-act="gQuick" data-v="rest">Uit</button><button class="gq" data-act="gQuick" data-v="0">0</button>`;
+  return `<div class="gwrap">${head}<div class="gcards n${n}">${cards}</div><div class="ghint">${hint?'Advies: <b>'+hint+'</b>':'&nbsp;'}</div>
+   <div class="ginput"><span class="mut sm">${esc(g.players[cur].name)} gooit</span><div>${g.input||'<span class="mut">score</span>'}</div></div>
+   <div class="gquick">${quick}</div><div class="gpad">${pad}</div></div>${g.ask?gAskHtml():''}`;
+}
+function gAskHtml(){
+  const a=S.game.ask;let body='';
+  if(a.type==='co')body=`<div class="b" style="margin-bottom:8px">Uitgegooid! Met welke pijl?</div><div class="gopts">${[1,2,3].filter(n=>n>=a.minDarts).map(n=>`<button class="gq ${a.darts===n?'sel':''}" data-act="gAsk" data-f="darts" data-v="${n}">${n}e pijl</button>`).join('')}</div>
+     <div class="b" style="margin:12px 0 8px">Hoeveel pijlen op een dubbel? <span class="mut sm">(incl. de raak)</span></div><div class="gopts">${[1,2,3].filter(n=>n<=(a.darts||3)).map(n=>`<button class="gq ${a.dad===n?'sel':''}" data-act="gAsk" data-f="dad" data-v="${n}">${n}</button>`).join('')}</div>`;
+  else body=`<div class="b" style="margin-bottom:8px">${a.bust?'Bust! ':''}Hoeveel pijlen gingen er op een dubbel?</div><div class="gopts">${[0,1,2,3].map(n=>`<button class="gq ${a.dad===n?'sel':''}" data-act="gAsk" data-f="dad" data-v="${n}">${n}</button>`).join('')}</div>`;
+  return `<div class="gask"><div class="gaskin">${body}<div class="acts"><button class="btn ghost" data-act="gAskCancel">Terug</button><button class="btn" data-act="gAskOk">Bevestig</button></div></div></div>`;
+}
+function gSubmit(score){
+  const g=S.game;if(!g||g.ended||g.ask)return;
+  if(score==null||isNaN(score)){toast('Tik eerst een score in.');return}
+  if(score<0||score>180||IMPOSSIBLE.has(score)){toast(score+' kan niet met 3 pijlen.');g.input='';renderGame();return}
+  const p=gThrower(),r0=gRemaining(p);
+  if(score===r0){
+    if(r0>170||NO_CO.has(r0)){toast(r0+' is niet uit te gooien.');g.input='';renderGame();return}
+    const minDarts=((r0<=40&&r0%2===0)||r0===50)?1:r0<=110?2:3;
+    if(!g.players[p].pid){gPush({p,score,bust:false,r0,darts:3,dad:0,co:true});return}
+    g.ask={type:'co',score,r0,p,minDarts,darts:minDarts===3?3:null,dad:r0>110?1:null};g.input='';saveGame();renderGame();return;
+  }
+  const bust=score>r0||r0-score===1,r1=bust?r0:r0-score;
+  if(g.players[p].pid&&r0<=110&&(r0<=50||r1<=50)){g.ask={type:'dad',score:bust?0:score,bust,r0,p,dad:null};g.input='';saveGame();renderGame();return}
+  gPush({p,score:bust?0:score,bust,r0,darts:3,dad:0,co:false});
+}
+function gPush(t){
+  const g=S.game,leg=gLeg();leg.turns.push(t);g.input='';g.ask=null;
+  if(t.co){leg.winner=sideOf(t.p);if(gOver()){g.ended=true;toast('Klaar! 🎯')}else{gNextLeg(leg);toast('Leg voor '+g.sides[sideOf(t.p)].name+'!')}}
+  saveGame();renderGame();
+}
+
+/* -- oefening-tellers (3b) -- */
+function drillInfo(g){
+  const c=g.cfg||{},L=g.log,n=L.length;
+  if(g.dk==='doubles'){const D=c.darts||30,T=c.targets||[];const hits={};T.forEach((t,i)=>{hits[t]=L.slice(i*D,(i+1)*D).filter(Boolean).length});return{total:T.length*D,done:n>=T.length*D,ti:Math.min(T.length-1,Math.floor(n/D)),di:n%D,D,T,hits}}
+  if(g.dk==='scoring'){const D=c.darts||99;return{total:D,done:n>=D,tr:L.filter(x=>x===3).length,si:L.filter(x=>x===1).length}}
+  if(g.dk==='checkout'){const A=c.attempts||10;return{total:A,done:n>=A,ok:L.filter(Boolean).length}}
+  if(g.dk==='bobs'){const T=[...Array(20)].map((_,i)=>i+1).concat(25);let sc=27,out=false;L.forEach((h,i)=>{const v=T[i]===25?50:T[i]*2;sc+=h>0?h*v:-v;if(sc<=0)out=true});return{T,score:sc,out,done:out||L.length>=T.length,ti:L.length}}
+  return{done:true};
+}
+function renderDrill(){
+  const g=S.game,i=drillInfo(g);
+  const head=gHead(esc(g.ex.name),esc(g.name));
+  let mid='',btns='';
+  if(g.dk==='doubles'){const t=i.T[i.ti];
+    mid=`<div class="center"><div class="sub">Dubbel ${i.ti+1} van ${i.T.length}</div><div class="dbig">${dname(t)}</div><div class="b">pijl ${Math.min(i.di+1,i.D)} van ${i.D} · raak ${i.hits[t]}</div></div><div class="chips" style="justify-content:center;margin-top:10px">${i.T.map(x=>`<span class="chip ${x===t?'on':''}">${dname(x)} ${i.hits[x]}</span>`).join('')}</div>`;
+    btns=`<div class="dbtns"><button class="gk dmis" data-act="dTap" data-v="0">Mis</button><button class="gk gok" data-act="dTap" data-v="1">Raak</button></div>`}
+  if(g.dk==='scoring'){const tg=+(g.cfg.target||20),bull=tg===25;
+    mid=`<div class="center"><div class="sub">Op ${bull?'de bull':'de '+tg}</div><div class="dbig">${g.log.length}<span class="mut" style="font-size:30px">/${i.total}</span></div><div class="b">${bull?'Bull':'Triples'} ${i.tr} · ${bull?'25':'Enkels'} ${i.si}</div></div>`;
+    btns=`<div class="dbtns three"><button class="gk dmis" data-act="dTap" data-v="0">Mis</button><button class="gk" data-act="dTap" data-v="1">${bull?'25':'Enkel'}</button><button class="gk gok" data-act="dTap" data-v="3">${bull?'Bull':'Triple'}</button></div>`}
+  if(g.dk==='checkout'){
+    mid=`<div class="center"><div class="sub">Finish ${g.cfg.start||121} in ${g.cfg.dartsPer||9} pijlen</div><div class="dbig">${Math.min(g.log.length+1,i.total)}<span class="mut" style="font-size:30px">/${i.total}</span></div><div class="b">Gelukt: ${i.ok}</div><div class="ghint" style="margin-top:6px">Advies: <b>${checkoutHint(g.cfg.start||121)}</b></div></div>`;
+    btns=`<div class="dbtns"><button class="gk dmis" data-act="dTap" data-v="0">Niet gelukt</button><button class="gk gok" data-act="dTap" data-v="1">Gelukt</button></div>`}
+  if(g.dk==='bobs'){const t=i.T[i.ti];
+    mid=`<div class="center"><div class="sub">Score</div><div class="dbig" style="color:${i.score<=27?'var(--txt)':'var(--grn)'}">${i.score}</div><div class="b">Nu: ${t===25?'Bull':'D'+t} (${i.ti+1}/21)</div><div class="sm mut">Raak = +${t===25?50:t*2} per pijl · mis alle 3 = −${t===25?50:t*2}</div></div>`;
+    btns=`<div class="b center" style="margin-bottom:6px">Hoeveel raak?</div><div class="dbtns four">${[0,1,2,3].map(h=>`<button class="gk ${h?'':'dmis'}" data-act="dTap" data-v="${h}">${h}</button>`).join('')}</div>`}
+  return `<div class="gwrap">${head}<div style="flex:1;display:flex;flex-direction:column;justify-content:center">${mid}</div>${btns}</div>`;
+}
+function drillValues(g){
+  const i=drillInfo(g);
+  if(g.dk==='doubles')return{hits:i.hits};
+  if(g.dk==='scoring')return{trebles:i.tr,singles:i.si};
+  if(g.dk==='checkout')return{success:i.ok};
+  if(g.dk==='bobs')return{score:i.score};
+}
+
+/* -- start, render, opslaan -- */
+function startExercise(exId,itemId){
+  const ex=S.exercises[exId],p=me();if(!ex||!p)return;
+  if(S.game&&!S.game.ended){toast('Er loopt nog een potje.');openGame();return}
+  if(ex.kind==='x01'||ex.kind==='tactics')return openScorerSetup(ex.kind,itemId);
+  const wk=weekInfo(S.weekOff).key;let cfg=Object.assign({},ex.config||{});
+  if(itemId){const it=(planOf(p.id,wk)?.items||[]).find(x=>x.id===itemId);if(it)cfg=itemCfg(it)}
+  S.game={id:uid('g'),kind:'drill',dk:isBobs(ex)?'bobs':ex.kind,ex:{id:ex.id,name:ex.name,kind:ex.kind},cfg,pid:p.id,name:p.name,log:[],planItemId:itemId||null,planWeek:itemId?wk:null,meting:null,ended:false};
+  if(itemId){const it=(planOf(p.id,wk)?.items||[]).find(x=>x.id===itemId);if(it&&it.meting)S.game.meting=it.meting}
+  saveGame();openGame();
+}
+function openStartPicker(){
+  const exs=exList().filter(canPlay);if(!exs.length){toast('Geen oefeningen met teller.');return}
+  if(S.game&&!S.game.ended){openGame();return}
+  openModal(`<h3>▶ Training starten</h3><div class="sub">Kies wat je gaat gooien. De app telt mee en slaat alles op.</div><div style="margin-top:12px">${exs.map(e=>`<button type="button" class="btn ghost wide" style="margin-bottom:8px;text-align:left;display:flex;justify-content:space-between" data-act="pickEx" data-id="${esc(e.id)}"><span><b>${esc(e.name)}</b></span><span class="mut sm">${KINDS[e.kind]}</span></button>`).join('')}</div><div class="acts"><button type="button" class="btn ghost" data-act="close">Annuleren</button></div>`,async()=>null);
+}
+function openScorerSetup(kind,itemId){
+  const p=me();if(!p){toast('Log eerst in.');return}
+  if(S.game&&!S.game.ended){openGame();return}
+  const others=playersList().filter(x=>x.id!==p.id),tac=kind==='tactics';
+  openModal(`<h3>${tac?'🎯 Tactics spelen':'🎯 501 spelen'}</h3><div class="sub">De statistieken worden automatisch opgeslagen${itemId?' bij je weekplan':''}.</div>
+   <div class="seg" style="margin:12px 0 0"><label style="flex:1"><input type="radio" name="mode" value="solo" checked hidden><span class="segb">Solo</span></label><label style="flex:1"><input type="radio" name="mode" value="vs" hidden><span class="segb">Tegen teamgenoot</span></label></div>
+   <div id="vsbox" style="display:none">${fld('Tegenstander',`<select name="opp">${others.map(o=>`<option value="${esc(o.id)}">${esc(o.name)}</option>`).join('')}</select>`,'Zijn statistieken worden ook voor hem opgeslagen.')}</div>
+   <div class="grid2">${tac?'':fld('Startscore',`<select name="start"><option>501</option><option>301</option><option>701</option></select>`)}${fld(`<span id="lgl">${tac?'Aantal potjes':'Aantal legs'}</span>`,ninp('legs',tac?1:5,'inputmode="numeric"'))}</div>
+   <div class="hint">${tac?'Tactics op 10 t/m 20 + bull. Kies per pijl enkel/dubbel/triple en tik het nummer. De MPR gaat automatisch.':'Double out. Tik per beurt je totaalscore in. Bij een finishkans vraagt de app hoeveel pijlen op de dubbel gingen.'}</div>${acts('Start')}`,async fd=>{
+    const mode=fd.get('mode')||'solo',legs=Math.round(num(fd.get('legs'))||0);if(legs<1||legs>21)return'Kies 1 tot 21.';
+    const sides=[{name:p.name,members:[{pid:p.id,name:p.name}]}];
+    if(mode==='vs'){const o=S.players[fd.get('opp')];if(!o)return'Kies een tegenstander.';sides.push({name:o.name,members:[{pid:o.id,name:o.name}]})}
+    S.game=newMatch(kind,{sides,start:+fd.get('start')||501,legsTarget:legs,planItemId:itemId||null,planWeek:itemId?weekInfo(S.weekOff).key:null});
+    saveGame();setTimeout(openGame,0);return null;
+  },e=>{if(e.target.name==='mode'){const vs=e.target.value==='vs';$('#vsbox').style.display=vs?'block':'none';$('#lgl').textContent=vs?(tac?'First to (potjes)':'First to (legs)'):(tac?'Aantal potjes':'Aantal legs')}});
+}
+function openGame(){$('#game').classList.add('open');document.body.style.overflow='hidden';renderGame()}
+function closeGame(){$('#game').classList.remove('open');document.body.style.overflow='';render()}
+function renderGame(){
+  const g=S.game,el=$('#game');if(!g){closeGame();return}
+  if(g.kind==='drill'){el.innerHTML=g.ended||drillInfo(g).done?drillSummaryHtml():renderDrill();return}
+  if(g.ended){el.innerHTML=gameSummaryHtml();return}
+  el.innerHTML=g.kind==='tactics'?renderTactics():render501();
+}
+function drillSummaryHtml(){
+  const g=S.game,i=drillInfo(g);let body='';
+  if(g.dk==='doubles')body=`<div class="tiles">${i.T.map(t=>tile(fmt(i.hits[t]/i.D*100,0)+'%',dname(t)+' · '+i.hits[t]+'/'+i.D)).join('')}</div>`;
+  if(g.dk==='scoring')body=`<div class="tiles">${tile(fmt(i.tr/i.total*100,1)+'%','Triple')}${tile(fmt((i.tr+i.si)/i.total*100,1)+'%','Segment')}</div>`;
+  if(g.dk==='checkout')body=`<div class="tiles">${tile(i.ok+'/'+i.total,'Gelukt')}${tile(fmt(i.ok/i.total*100,0)+'%','Slagingskans')}</div>`;
+  if(g.dk==='bobs')body=`<div class="tiles">${tile(i.score,'Eindscore')}${tile(i.out?'D'+(i.T[i.ti-1]===25?'Bull':i.T[i.ti-1]):'Alles','Gekomen tot')}</div>`;
+  return `<div class="gwrap" style="overflow-y:auto"><div class="ghead"><span></span><div class="center"><b>${g.saved?'Opgeslagen ✓':esc(g.ex.name)+' klaar'}</b><div class="sub">${esc(g.name)}</div></div><span></span></div><div class="card">${body}</div>
+   ${g.saved?`<button class="btn wide" data-act="gClose">Sluiten</button>`:`<button class="btn wide" data-act="gSave">Opslaan in statistieken</button><button class="btn ghost wide" style="margin-top:8px" data-act="gUndo">↶ Laatste ongedaan maken</button><button class="btn red wide" style="margin-top:8px" data-act="gDiscard">Niet opslaan</button>`}</div>`;
+}
+function gameSummaryHtml(){
+  const g=S.game,tac=g.kind==='tactics',av=!!g.ctx;
+  const rows=g.players.map((pl,i)=>{if(!pl.pid)return'';const s=gStats(i);
+    return `<div class="card"><div class="row between"><div class="ttl">${esc(pl.name)}</div>${g.sides.length>1?`<div class="ttl">${sideLegs(pl.side)} ${tac?'potjes':'legs'}</div>`:''}</div><div class="tiles" style="margin-top:8px">${tac?tile(fmt(s.mpr,2),'MPR')+tile(s.marks,'Marks')+tile(s.rounds,'Beurten')+tile(s.legsDone,'Potjes'):tile(fmt(s.avg),'3-dart gem.')+tile(fmt(s.f9),'First 9')+tile(s.dad?s.co+'/'+s.dad:'—','Checkout')+tile(s.hf??'—','Hoogste finish')+tile(s.t100+s.t140+s.t180,'100+')+tile(s.t180,'180s')+tile(s.best??'—','Beste leg')+tile(s.legsDone,'Legs')}</div></div>`}).join('');
+  const win=g.sides.length>1?g.sides.map((s,i)=>({s,w:sideLegs(i)})).sort((a,b)=>b.w-a.w)[0]:null;
+  const btn=av?`<button class="btn wide" data-act="gToAvond">Uitslag invullen bij de avond</button><button class="btn ghost wide" style="margin-top:8px" data-act="gUndo">↶ Laatste beurt ongedaan</button>`
+    :g.saved?`<button class="btn wide" data-act="gClose">Sluiten</button>`:`<button class="btn wide" data-act="gSave">Opslaan in statistieken</button><button class="btn ghost wide" style="margin-top:8px" data-act="gUndo">↶ Laatste beurt ongedaan</button><button class="btn red wide" style="margin-top:8px" data-act="gDiscard">Niet opslaan</button>`;
+  return `<div class="gwrap" style="overflow-y:auto"><div class="ghead"><span></span><div class="center"><b>${g.saved?'Opgeslagen ✓':'Klaar'}</b>${win?`<div class="sub">🏆 ${esc(win.s.name)} wint ${sideLegs(0)}–${sideLegs(1)}</div>`:''}</div><span></span></div>${rows}${btn}</div>`;
+}
+function resultBase(pid,exId,exName,kind,cfg,values,g,linked){
+  const date=today();return{playerId:pid,exerciseId:exId,exName,kind,config:cfg,values,date,week:linked?g.planWeek:isoWeek(new Date(date+'T12:00')),planWeek:linked?g.planWeek:null,planItemId:linked?g.planItemId:null,meting:linked&&g.meting?g.meting:null,source:'scorer',note:'',by:me()?.id||null,createdAt:new Date().toISOString()};
+}
+async function gSave(){
+  const g=S.game;if(!g||g.saved)return;
+  if(g.kind==='drill'){
+    const v=drillValues(g),i=drillInfo(g);
+    const doc=resultBase(g.pid,g.ex.id,g.ex.name,g.ex.kind,g.cfg,v,g,!!g.planItemId);if(g.dk==='bobs'&&i.out)doc.note='Uit bij '+(i.T[i.ti-1]===25?'Bull':'D'+i.T[i.ti-1]);
+    if(!(await save(()=>S.db.collection('results').doc(uid('r-')).set(doc))))return;
+  }else{
+    const planIt=g.planItemId?(planOf(g.players[0].pid,g.planWeek)?.items||[]).find(x=>x.id===g.planItemId):null;g.meting=planIt?.meting||null;
+    for(let i=0;i<g.players.length;i++){const pl=g.players[i];if(!pl.pid)continue;const s=gStats(i);
+      const opp=g.sides.length>1?' tegen '+g.sides[1-pl.side].name:'';
+      let doc;
+      if(g.kind==='tactics'){if(!s.rounds)continue;doc=resultBase(pl.pid,exOfKind('tactics','ex-tactics')?.id||'ex-tactics','Tactics'+opp+' (scorebord)','tactics',{},{rounds:s.rounds,mpr:Math.round(s.mpr*100)/100},g,i===0&&!!g.planItemId)}
+      else{if(!s.darts)continue;doc=resultBase(pl.pid,exOfKind('x01','ex-501')?.id||'ex-501',(opp?'501'+opp:'501-sessie')+' (scorebord)','x01',{start:g.start},{legs:Math.max(1,s.legsDone),avg:s.avg!=null?Math.round(s.avg*100)/100:null,first9:s.f9!=null?Math.round(s.f9*100)/100:null,dad:s.dad||null,co:s.dad?s.co:null,hf:s.hf,t100:s.t100,t140:s.t140,t180:s.t180,best:s.best},g,i===0&&!!g.planItemId)}
+      if(!(await save(()=>S.db.collection('results').doc(uid('r-')).set(doc))))return;
+    }
+  }
+  g.saved=true;saveGame();renderGame();toast('Opgeslagen in de statistieken 🎯');
+}
+
+/* -- 3d: live op een teamavond -- */
+function avDraftFromForm(f,avId){
+  const fd=new FormData(f),t=fd.get('type')||'competitie',partijen=[];
+  for(const [slot,kind,label] of SLOTS){
+    const rd=s=>{if(kind==='team')return{players:fd.getAll(`${slot}_${s}_tp`),stats:[]};const players=[],stats=[];for(let i=0;i<nPl(kind);i++){players.push(fd.get(`${slot}_${s}_p${i}`)||'');const st=readStat(kind,`${slot}_${s}_${i}`,fd);stats.push(typeof st==='string'?{}:st)}return{players,stats}};
+    const la=fd.get(slot+'_la'),lb=fd.get(slot+'_lb'),A=rd('a'),B=rd('b');
+    if(la===''&&lb===''&&!A.players.some(Boolean)&&!B.players.some(Boolean)&&!A.stats.some(x=>Object.values(x||{}).some(v=>v!=null)))continue;
+    partijen.push({slot,kind,label,a:{...A,legs:la===''?null:+la},b:{...B,legs:lb===''?null:+lb}});
+  }
+  return{_id:avId||null,type:t,date:fd.get('date')||today(),opponent:String(fd.get('opponent')||'').trim(),home:fd.get('home')!=='0',note:String(fd.get('note')||'').trim(),partijen,createdAt:avId&&S.avonden[avId]?S.avonden[avId].createdAt:null};
+}
+function avLive(slot){
+  const f=$('#mform');if(!f)return;const avId=f.dataset.avid||null;const draft=avDraftFromForm(f,avId);
+  const def=SLOTS.find(s=>s[0]===slot);const kind=def[1];const fd=new FormData(f);const tr=draft.type==='training';
+  const pick=s=>{const ids=[];for(let i=0;i<nPl(kind);i++)ids.push(fd.get(`${slot}_${s}_p${i}`)||'');return ids};
+  const A=pick('a');if(A.some(x=>!x)){$('#merr').textContent=def[2]+': kies eerst de speler'+(kind==='koppel'?'s':'')+'.';return}
+  const B=tr?pick('b'):[];if(tr&&B.some(x=>!x)){$('#merr').textContent=def[2]+': kies ook team B.';return}
+  const mem=ids=>ids.map(id=>({pid:id,name:pname(id)}));
+  const opp=draft.opponent||'Tegenstander';
+  const sides=[{name:A.map(pname).join(' & '),members:mem(A)},tr?{name:B.map(pname).join(' & '),members:mem(B)}:{name:opp,members:kind==='koppel'?[{pid:null,name:opp+' 1'},{pid:null,name:opp+' 2'}]:[{pid:null,name:opp}]}];
+  closeModal();
+  S.game=newMatch(kind==='tactics'?'tactics':'x01',{sides,start:501,legsTarget:2,ctx:{draft,slot}});
+  saveGame();openGame();
+}
+function gToAvond(){
+  const g=S.game;if(!g||!g.ctx)return;const {draft,slot}=g.ctx;const def=SLOTS.find(s=>s[0]===slot);const kind=def[1];
+  const side=si=>{const players=[],stats=[];g.players.forEach((p,i)=>{if(p.side!==si)return;players.push(p.pid||'');const s=gStats(i);
+    stats.push(kind==='tactics'?{mpr:s.mpr!=null?Math.round(s.mpr*100)/100:null}:{avg:s.avg!=null?Math.round(s.avg*100)/100:null,f9:s.f9!=null?Math.round(s.f9*100)/100:null,t180:s.t180||null,dad:s.dad||null,co:s.dad?s.co:null,hf:s.hf})});return{players,stats}};
+  const pj={slot,kind,label:def[2],a:{...side(0),legs:sideLegs(0)},b:draft.type==='training'?{...side(1),legs:sideLegs(1)}:{players:[],stats:[],legs:sideLegs(1)}};
+  draft.partijen=draft.partijen.filter(p=>p.slot!==slot).concat([pj]);draft._lastSlot=slot;
+  S.game=null;saveGame();closeGame();openAvond(draft._id,null,draft);toast(def[2]+' ingevuld: '+pj.a.legs+'–'+pj.b.legs);
+}
+function backToAvond(){const g=S.game;const d=g&&g.ctx?g.ctx.draft:null;S.game=null;saveGame();closeGame();if(d)openAvond(d._id,null,d)}
+
+const GACT={
+  gKey:d=>{const g=S.game;if(!g||g.ask)return;if(d.k==='del')g.input=g.input.slice(0,-1);else if(d.k==='ok'){gSubmit(g.input===''?NaN:+g.input);return}else if(g.input.length<3)g.input=(g.input+d.k).replace(/^0+(?=\d)/,'');renderGame()},
+  gQuick:d=>{const g=S.game;if(!g||g.ask)return;gSubmit(d.v==='rest'?gRemaining(gThrower()):+d.v)},
+  gAsk:d=>{const a=S.game.ask;a[d.f]=+d.v;if(a.type==='co'&&d.f==='darts'&&a.dad>a.darts)a.dad=null;renderGame()},
+  gAskCancel:()=>{S.game.ask=null;saveGame();renderGame()},
+  gAskOk:()=>{const a=S.game.ask;
+    if(a.type==='co'){if(!a.darts){toast('Kies met welke pijl je uitgooide.');return}if(!a.dad){toast('Kies het aantal pijlen op de dubbel.');return}gPush({p:a.p,score:a.score,bust:false,r0:a.r0,darts:a.darts,dad:a.dad,co:true})}
+    else{if(a.dad==null){toast('Kies een aantal.');return}gPush({p:a.p,score:a.score,bust:a.bust,r0:a.r0,darts:3,dad:a.dad,co:false})}},
+  gUndo:()=>{const g=S.game;if(!g)return;
+    if(g.kind==='drill'){if(g.log.length){g.log.pop();g.ended=false;toast('Ongedaan.')}saveGame();renderGame();return}
+    g.ask=null;g.ended=false;let leg=gLeg();
+    if(g.kind==='tactics'){if(leg.cur.length){leg.cur.pop();saveGame();renderGame();return}
+      if(!leg.turns.length&&g.legs.length>1){g.legs.pop();leg=gLeg();leg.winner=null}
+      if(leg.turns.length){const t=leg.turns.pop();leg.winner=null;leg.cur=t.darts.filter(d=>d.t!=null||true);while(leg.cur.length&&leg.cur[leg.cur.length-1].t==null)leg.cur.pop();if(leg.cur.length)leg.cur.pop();toast('Laatste pijl ongedaan.')}
+      saveGame();renderGame();return}
+    if(!leg.turns.length&&g.legs.length>1){g.legs.pop();leg=gLeg();leg.winner=null}
+    if(leg.turns.length){leg.turns.pop();leg.winner=null;toast('Laatste beurt ongedaan.')}saveGame();renderGame()},
+  gStop:()=>{const g=S.game;if(!g)return;
+    const played=g.kind==='drill'?g.log.length>0:g.legs.some(l=>l.turns.length||(l.cur||[]).length);
+    if(!played){if(g.ctx)return backToAvond();S.game=null;saveGame();closeGame();return}
+    const canEnd=g.kind!=='drill';
+    $('#game').insertAdjacentHTML('beforeend',`<div class="gask"><div class="gaskin"><div class="b">${g.ctx?'Live scoren stoppen?':'Stoppen?'}</div><div class="sm mut" style="margin:6px 0 4px">${g.ctx?'Je gaat terug naar het avondformulier. Deze partij wordt niet ingevuld.':canEnd?'Je kunt de gespeelde beurten opslaan, of later verder spelen.':'Een oefening kun je pas opslaan als hij af is. Je kunt later verder.'}</div><div class="acts" style="flex-wrap:wrap">${g.ctx?`<button class="btn ghost" data-act="gResume">Verder spelen</button><button class="btn" data-act="gBackAv">Terug naar avond</button>`:`<button class="btn ghost" data-act="gPause">Later verder</button>${canEnd?`<button class="btn" data-act="gEnd">Stoppen & opslaan</button>`:''}`}</div>${g.ctx?'':`<button class="btn red wide" style="margin-top:8px" data-act="gDiscard">Weggooien</button>`}</div></div>`)},
+  gResume:()=>renderGame(),
+  gBackAv:backToAvond,
+  gToAvond:gToAvond,
+  gPause:()=>{saveGame();closeGame();toast('Bewaard. Ga verder via Mijn week.')},
+  gEnd:()=>{S.game.ask=null;S.game.ended=true;saveGame();renderGame()},
+  gSave:gSave,
+  gDiscard:()=>{if(S.game&&S.game.ctx)return backToAvond();S.game=null;saveGame();closeGame();toast('Weggegooid.')},
+  gClose:()=>{S.game=null;saveGame();closeGame()},
+  dTap:d=>{const g=S.game;if(!g||g.kind!=='drill'||drillInfo(g).done)return;const v=+d.v;g.log.push(g.dk==='doubles'||g.dk==='checkout'?v===1:v);saveGame();renderGame()},
+  tMult:d=>{S.game.mult=+d.m;renderGame()},
+  tDart:d=>tacDart(d.t==='miss'?null:+d.t),
+  tNext:tacNext,
+  play:d=>{if(d.item){const p=me();const it=(planOf(p.id,weekInfo(S.weekOff).key)?.items||[]).find(x=>x.id===d.item);if(it)return startExercise(it.exerciseId,it.id)}openStartPicker()},
+  pickEx:d=>{closeModal();setTimeout(()=>startExercise(d.id,null),0)},
+  resume:()=>openGame(),
+  avLive:d=>avLive(d.slot),
+};
+
+/* ---------- demo-modus (testversie zonder Firebase) ---------- */
+function memoryDb(){
+  const KEY='dthq_demo_db_v1';let store={};try{store=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+  const subs=[];const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}};
+  const clone=d=>JSON.parse(JSON.stringify(d));
+  const snap=c=>({docs:Object.keys(store).filter(k=>k.split('/')[0]===c&&k.split('/').length===2).map(k=>({id:k.split('/')[1],data:()=>clone(store[k])})),metadata:{fromCache:false}});
+  const notify=()=>{persist();subs.forEach(([c,cb])=>cb(snap(c)))};
+  const ref=path=>({set:async d=>{store[path]=clone(d);notify()},update:async d=>{if(!store[path])throw{code:'not-found'};Object.assign(store[path],clone(d));notify()},delete:async()=>{delete store[path];notify()},get:async()=>({exists:!!store[path],data:()=>clone(store[path])})});
+  return{empty:!Object.keys(store).length,raw:store,notify,doc:ref,collection:c=>({doc:id=>ref(c+'/'+(id||uid('x'))),onSnapshot:cb=>{subs.push([c,cb]);setTimeout(()=>cb(snap(c)),0);return()=>{}}}),reset:()=>{try{localStorage.removeItem(KEY);localStorage.removeItem(GKEY);localStorage.removeItem(LS_KEY)}catch(e){}location.reload()}};
+}
+function seedDemo(db){
+  const now=new Date().toISOString(),wk=weekInfo(0).key,st=db.raw;
+  const P=[['p-otte','Otte','1234',true],['p-piet','Piet','1111',false],['p-kees','Kees','2222',false],['p-bas','Bas','3333',false],['p-rik','Rik','4444',false]];
+  P.forEach(([id,name,pin,cap])=>{st['players/'+id]={name,captain:cap,pinHash:sha256('dthq:'+id+':'+pin),archived:false,createdAt:now}});
+  Object.entries(DEFAULT_EXERCISES).forEach(([id,e])=>{st['exercises/'+id]={...e,archived:false,createdAt:now}});
+  st['plans/p-otte_'+wk]={playerId:'p-otte',week:wk,note:'Testweek: speel je 501-sessies met het nieuwe scorebord!',items:[{id:'i-demo1',exerciseId:'ex-501',times:2,note:''},{id:'i-demo2',exerciseId:'ex-dubbels3x10',times:1,note:'',config:{targets:[20,16,8]}}]};
+  const d=n=>{const x=new Date(Date.now()-n*864e5);return x.toISOString().slice(0,10)};
+  [['p-otte',51.2,14],['p-otte',49.8,10],['p-piet',58.4,12],['p-kees',44.1,8],['p-bas',62.3,9]].forEach(([pid,avg,ago],i)=>{const dt=d(ago);st['results/r-demo'+i]={playerId:pid,exerciseId:'ex-501',exName:'501-sessie',kind:'x01',config:{},values:{legs:5,avg,first9:avg+6,dad:22,co:5,t100:4,t140:1,t180:0,hf:64,best:24},date:dt,week:isoWeek(new Date(dt+'T12:00')),planWeek:null,planItemId:null,meting:null,note:'',by:pid,createdAt:now}});
+  db.notify();
+}
+
 /* ---------- actions ---------- */
 const ACT={
   close:closeModal,
@@ -1001,6 +1383,7 @@ const ACT={
       const ok=await save(()=>S.db.doc('plans/'+p.id+'_'+wk).set({playerId:p.id,week:wk,note:cur?.note||'',items:[...(cur?.items||[]),...pick]}));return ok?null:'Opslaan mislukt.'})},
   planNote:openPlanNote,
   login:d=>openLogin(d.id),
+  demoReset:()=>S.db&&S.db.reset&&S.db.reset(),
   roundup:openRoundup,
   copyRoundup:copyRoundup,
   setup:openSetup,
@@ -1013,10 +1396,19 @@ const ACT={
   archEx:d=>{closeModal();openConfirm('Oefening verwijderen? Oude resultaten blijven in de statistieken.',()=>save(()=>S.db.doc('exercises/'+d.id).update({archived:true})))},
   archPlayer:d=>{closeModal();openConfirm('Speler verwijderen uit het team?',()=>save(()=>S.db.doc('players/'+d.id).update({archived:true,uid:null})))},
 };
+Object.assign(ACT,GACT);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const f=ACT[b.dataset.act];if(f){e.preventDefault();f(b.dataset,b)}});
 
 /* ---------- boot ---------- */
 (async()=>{
+  const DEMO=/[?&]demo\b/.test(location.search)||(typeof firebase==='undefined'&&!/netlify\.app$/.test(location.hostname));
+  if(DEMO){
+    const db=memoryDb();if(db.empty)seedDemo(db);
+    S.db=db;S.demo=true;S.session=loadSession()||'p-otte';storeSession(S.session);S.game=loadGame();S.boot=true;
+    const sub=(name,apply)=>db.collection(name).onSnapshot(snap=>{apply(snap.docs.map(d=>({id:d.id,...d.data()})));S.ready[name]=true;S.confirmed[name]=true;if(!MODAL)render();else renderNav()});
+    sub('players',a=>{S.players=Object.fromEntries(a.map(x=>[x.id,x]))});sub('exercises',a=>{S.exercises=Object.fromEntries(a.map(x=>[x.id,x]))});sub('plans',a=>{S.plans=Object.fromEntries(a.map(x=>[x.id,x]))});sub('results',a=>{S.results=a});sub('avonden',a=>{S.avonden=Object.fromEntries(a.map(x=>[x.id,x]))});sub('metingen',a=>{S.metingen=Object.fromEntries(a.map(x=>[x.id,x]))});
+    render();return;
+  }
   if(typeof FIREBASE_CONFIG==='undefined'){S.fatal='FIREBASE_CONFIG ontbreekt bovenaan het bestand.';render();return}
   if(!FIREBASE_CONFIG.apiKey||!FIREBASE_CONFIG.projectId){S.fatal='<b>Nog niet gekoppeld aan Firebase.</b><br><br>Open dit bestand in een teksteditor en plak je <code>firebaseConfig</code> bovenaan bij FIREBASE_CONFIG. Zie de installatie-stappen.';render();return}
   if(typeof firebase==='undefined'){S.fatal='Firebase kon niet geladen worden. Controleer je internetverbinding en herlaad de pagina.';render();return}
@@ -1030,6 +1422,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
   }catch(e){clearTimeout(timer);S.fatal='Verbinden met Firebase lukt niet ('+esc(e&&e.code||e&&e.message||'fout')+'). Staat <b>Anoniem inloggen</b> aan bij Authentication?';render();return}
   S.db=db;
   S.session=loadSession();
+  S.game=loadGame();
   S.boot=true;
   const done=()=>{if(Object.values(S.confirmed).every(Boolean)){clearTimeout(timer);if(S.loadNote){S.loadNote=''}}};
   const sub=(name,apply)=>db.collection(name).onSnapshot(snap=>{apply(snap.docs.map(d=>({id:d.id,...d.data()})));S.ready[name]=true;if(!snap.metadata.fromCache)S.confirmed[name]=true;done();if(!MODAL)render();else{renderNav()}},err=>{S.ready[name]=true;S.confirmed[name]=true;done();S.loadNote='Niet alle gegevens konden geladen worden ('+(err&&err.code||'fout')+').';render()});
