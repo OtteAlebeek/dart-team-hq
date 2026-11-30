@@ -403,7 +403,7 @@ function trendSvg(ss){
 }
 function historyList(rs,canDel){
   if(!rs.length)return `<div class="empty">Nog niets ingevuld.</div>`;
-  return `<div class="card list">${rs.map(r=>`<div class="it"><div class="grow"><div class="b">${esc(r.exName||'Oefening')}</div><div class="sm mut">${fdate(r.date)} · ${resultSummary(r)}</div>${r.note?`<div class="xs mut">“${esc(r.note)}”</div>`:''}</div>${canDel(r)?`<button class="icon" data-act="delRes" data-id="${esc(r.id)}" aria-label="Verwijderen">✕</button>`:''}</div>`).join('')}</div>`;
+  return `<div class="card list">${rs.map(r=>`<div class="it"><div class="grow"><div class="b">${esc(r.exName||'Oefening')}</div><div class="sm mut">${fdate(r.date)} · ${resultSummary(r)}</div>${r.note&&(S.captain||r.playerId===me()?.id)?`<div class="xs mut">“${esc(r.note)}”</div>`:''}</div>${canDel(r)?`<button class="icon" data-act="delRes" data-id="${esc(r.id)}" aria-label="Verwijderen">✕</button>`:''}</div>`).join('')}</div>`;
 }
 const byNewest=(a,b)=>(b.date+(b.createdAt||'')).localeCompare(a.date+(a.createdAt||''));
 
@@ -447,11 +447,11 @@ function viewWeek(p){
 
 function viewStats(mp){
   const pl=playersList();
-  let pid=S.captain?(S.statsPlayer&&S.players[S.statsPlayer]?S.statsPlayer:(mp?.id||pl[0]?.id)):mp?.id;
+  let pid=(S.statsPlayer&&S.players[S.statsPlayer]&&!S.players[S.statsPlayer].archived)?S.statsPlayer:(mp?.id||pl[0]?.id);
   if(!pid)return viewClaim();
   const p=S.players[pid],st=statsFor(pid,S.statsRange);
   let h='';
-  if(S.captain&&pl.length>1)h+=`<div class="chips">${pl.map(x=>`<button class="chip ${x.id===pid?'on':''}" data-act="statsP" data-id="${esc(x.id)}">${esc(x.name)}</button>`).join('')}</div>`;
+  if(pl.length>1)h+=`<div class="chips">${pl.map(x=>`<button class="chip ${x.id===pid?'on':''}" data-act="statsP" data-id="${esc(x.id)}">${esc(x.name)}</button>`).join('')}</div>`;
   h+=`<div class="row between"><div class="ttl" style="font-size:21px">${esc(p.name)}</div><div class="seg" style="margin:0;padding:3px"><button class="${S.statsRange==='all'?'on':''}" data-act="range" data-r="all" style="padding:6px 10px">Alles</button><button class="${S.statsRange==='4w'?'on':''}" data-act="range" data-r="4w" style="padding:6px 10px">4 weken</button></div></div>`;
   h+=`<div class="tiles t4" style="margin-top:12px">${tile(fmt(st.avg),'3-dart gem.')}${tile(fmt(st.f9),'First 9')}${tile(pct(st.coPct),'Checkout')}${tile(pct(st.dblPct),'Dubbel raak')}${tile(fmt(st.mpr,2),'Tactics MPR')}${tile(st.t180,'180s')}${tile(st.hf??'—','Hoogste finish')}${tile(st.best??'—','Beste leg')}</div>`;
   h+=compareHtml(pid);
@@ -483,6 +483,7 @@ function viewTeam(){
   const rows=all.map(o=>({...o,v:m[2](o.s,o.p)})).sort((a,b)=>(b.v??-1)-(a.v??-1));
   h+=`<h2>Ranglijst</h2><div class="chips">${METRICS.map(x=>`<button class="chip ${x[0]===m[0]?'on':''}" data-act="rank" data-k="${x[0]}">${x[1]}</button>`).join('')}</div>`;
   h+=`<div class="card"><table class="rank">${rows.map((r,i)=>`<tr><td style="width:38px"><span class="pos ${r.v!=null&&i<3?'p'+(i+1):''}">${i+1}</span></td><td class="b">${esc(r.p.name)}${r.p.id===me()?.id?' <span class="badge">jij</span>':''}</td><td class="n">${m[3](r.v)}</td></tr>`).join('')}</table></div>`;
+  h+=doubleMatrixHtml();
   h+=`<h2>Deze week getraind</h2><div class="card list">${pl.map(p=>{const pp=planProgress(p.id,wk);return `<div class="it"><div style="width:110px" class="b">${esc(p.name)}</div><div class="grow">${bar(pp.tot?pp.dn/pp.tot*100:0)}</div><div class="sm" style="width:44px;text-align:right">${pp.tot?pp.dn+'/'+pp.tot:'—'}</div></div>`}).join('')}</div>`;
   return h;
 }
@@ -500,20 +501,14 @@ function viewCaptain(){
 }
 function capOverzicht(){
   const pl=playersList();if(!pl.length)return `<div class="empty">Voeg eerst spelers toe.<br><br><button class="btn" data-act="capTab" data-t="spelers">Naar spelers</button></div>`;
-  const wi=weekInfo(S.weekOff);let h=weekbar()+metingCard()+`<h2>Spelers</h2>`;
+  const wi=weekInfo(S.weekOff);let h=weekbar()+`<button class="btn wide" data-act="roundup" style="margin-bottom:4px">📋 Weekoverzicht voor WhatsApp</button>`+metingCard()+`<h2>Spelers</h2>`;
   h+=pl.map(p=>{const pp=planProgress(p.id,wi.key),st=statsFor(p.id,'all'),wd=weakestDoubles(st,2);const last=S.results.filter(r=>r.playerId===p.id).sort(byNewest)[0];
     return `<div class="card"><div class="row between"><div class="ttl">${esc(p.name)}${p.pinHash?'':' <span class="badge">geen pincode</span>'}</div><div class="b">${pp.tot?pp.dn+'/'+pp.tot:'<span class="mut sm">geen plan</span>'}</div></div>
     ${pp.tot?`<div style="margin:8px 0">${bar(pp.dn/pp.tot*100)}</div>`:''}
     <div class="sm mut" style="margin-top:6px">Gem. <b style="color:var(--txt)">${fmt(st.avg)}</b> · F9 <b style="color:var(--txt)">${fmt(st.f9)}</b> · CO <b style="color:var(--txt)">${pct(st.coPct)}</b>${wd.length?` · Zwak: <b style="color:var(--red)">${wd.map(d=>dname(d.t)+' '+fmt(d.p,0)+'%').join(', ')}</b>`:''}</div>
     <div class="xs mut" style="margin-top:4px">Laatste training: ${last?fdate(last.date)+' — '+esc(last.exName):'nog nooit'}${(()=>{const ex=(planOf(p.id,wi.key)?.items||[]).filter(i=>i.extra);return ex.length?` · <span style="color:var(--gold)">+${ex.length} eigen extra${ex.length>1?"'s":''}</span>`:''})()}</div>
     <div class="row" style="margin-top:10px;gap:8px"><button class="btn sm ghost" data-act="planFor" data-id="${esc(p.id)}">Weekplan</button><button class="btn sm ghost" data-act="statsFor" data-id="${esc(p.id)}">Statistieken</button></div></div>`}).join('');
-  // double matrix
-  const per=pl.map(p=>({p,d:statsFor(p.id,'all').dbl}));
-  const cols=TARGETS.filter(t=>per.some(x=>x.d[t]&&x.d[t].darts));
-  h+=`<h2>Dubbelmatrix <small>raak % per dubbel</small></h2>`;
-  if(!cols.length)return h+`<div class="empty">Nog geen dubbeltrainingen ingevuld.</div>`;
-  const best={};cols.forEach(t=>{let b=-1,who=null;per.forEach(x=>{const o=x.d[t];if(o&&o.darts>=9){const v=o.hits/o.darts;if(v>b){b=v;who=x.p.id}}});best[t]=who});
-  h+=`<div class="card"><div class="mx"><table class="matrix"><tr><th></th>${cols.map(t=>`<th>${dname(t)}</th>`).join('')}</tr>${per.map(x=>`<tr><th class="pn">${esc(x.p.name)}</th>${cols.map(t=>{const o=x.d[t];if(!o||!o.darts)return `<td class="mut">·</td>`;const v=o.hits/o.darts*100;const a=Math.min(1,v/50);return `<td class="${best[t]===x.p.id?'top':''}" style="background:rgba(47,179,107,${(0.08+a*0.62).toFixed(2)})" title="${o.hits}/${o.darts}">${fmt(v,0)}</td>`}).join('')}</tr>`).join('')}</table></div><div class="hint">Goud omrand = beste van het team op die dubbel (min. 9 pijlen).</div></div>`;
+  h+=doubleMatrixHtml();
   return h;
 }
 function capPlannen(){
@@ -881,6 +876,94 @@ function openSetup(){
   });
 }
 
+/* ---------- gedeelde dubbelmatrix ---------- */
+function doubleMatrixHtml(){
+  const pl=playersList();const per=pl.map(p=>({p,d:statsFor(p.id,'all').dbl}));
+  const cols=TARGETS.filter(t=>per.some(x=>x.d[t]&&x.d[t].darts));
+  let h=`<h2>Dubbelmatrix <small>raak % per dubbel</small></h2>`;
+  if(!cols.length)return h+`<div class="empty">Nog geen dubbeltrainingen ingevuld.</div>`;
+  const best={};cols.forEach(t=>{let b=-1,who=null;per.forEach(x=>{const o=x.d[t];if(o&&o.darts>=9){const v=o.hits/o.darts;if(v>b){b=v;who=x.p.id}}});best[t]=who});
+  return h+`<div class="card"><div class="mx"><table class="matrix"><tr><th></th>${cols.map(t=>`<th>${dname(t)}</th>`).join('')}</tr>${per.map(x=>`<tr><th class="pn">${esc(x.p.name)}</th>${cols.map(t=>{const o=x.d[t];if(!o||!o.darts)return `<td class="mut">·</td>`;const v=o.hits/o.darts*100;const a=Math.min(1,v/50);return `<td class="${best[t]===x.p.id?'top':''}" style="background:rgba(47,179,107,${(0.08+a*0.62).toFixed(2)})" title="${o.hits}/${o.darts}">${fmt(v,0)}</td>`}).join('')}</tr>`).join('')}</table></div><div class="hint">Goud omrand = beste van het team op die dubbel (min. 9 pijlen).</div></div>`;
+}
+
+/* ---------- weekoverzicht (WhatsApp) ---------- */
+function weekRoundup(off){
+  const wi=weekInfo(off),pk=weekInfo(off-1).key,pl=playersList();
+  const f1=v=>fmt(v),sgn=(v,d=1,u='')=>v==null?'':(v>=0?'+':'')+fmt(v,d)+u;
+  const rows=pl.map(p=>{
+    const w=statsFor(p.id,'all',r=>r.week===wi.key),before=statsFor(p.id,'all',r=>r.week<wi.key),pp=planProgress(p.id,wi.key);
+    const bestD=Object.entries(w.dbl).filter(([,o])=>o.darts>=9).map(([t,o])=>({t,p:o.hits/o.darts*100})).sort((a,b)=>b.p-a.p)[0]||null;
+    return{p,w,before,pp,bestD,dAvg:(w.avg!=null&&before.avg!=null)?w.avg-before.avg:null,dCo:(w.coPct!=null&&before.coPct!=null)?w.coPct-before.coPct:null,dDbl:(w.dblPct!=null&&before.dblPct!=null)?w.dblPct-before.dblPct:null};
+  });
+  const nights=avondList().filter(a=>isoWeek(new Date(a.date+'T12:00'))===wi.key).reverse();
+  const L=[];
+  L.push(`🎯 *Weekoverzicht ${wi.label}* (${wi.range})`);
+  L.push('');
+  // speler van de week
+  const cands=rows.filter(r=>r.dAvg!=null).sort((a,b)=>b.dAvg-a.dAvg);
+  const active=rows.filter(r=>r.w.n).sort((a,b)=>b.w.n-a.w.n);
+  if(cands.length&&cands[0].dAvg>0)L.push(`🏆 *Speler van de week: ${cands[0].p.name}*\nGemiddelde ${f1(cands[0].w.avg)}, dat is ${sgn(cands[0].dAvg)} t.o.v. zijn eigen gemiddelde. Lekker bezig!`);
+  else if(active.length)L.push(`🏆 *Speler van de week: ${active[0].p.name}*\nMeeste trainingen ingevuld (${active[0].w.n}×). Inzet wordt beloond!`);
+  else L.push('😴 Deze week is er nog niets ingevuld. Volgende week weer volle bak!');
+  L.push('');
+  // progressie per speler
+  if(active.length){
+    L.push('📈 *Per speler*');
+    rows.forEach(r=>{
+      const parts=[];
+      parts.push(r.pp.tot?`${r.pp.dn}/${r.pp.tot} trainingen${r.pp.dn>=r.pp.tot?' ✅':''}`:`${r.w.n} trainingen`);
+      if(r.w.avg!=null)parts.push(`gem ${f1(r.w.avg)}${r.dAvg!=null?` (${sgn(r.dAvg)})`:''}`);
+      if(r.w.coPct!=null)parts.push(`CO ${fmt(r.w.coPct,0)}%${r.dCo!=null?` (${sgn(r.dCo,0,'%')})`:''}`);
+      if(r.w.dblPct!=null)parts.push(`dubbels ${fmt(r.w.dblPct,0)}%${r.dDbl!=null?` (${sgn(r.dDbl,0,'%')})`:''}`);
+      if(r.w.mpr!=null)parts.push(`MPR ${fmt(r.w.mpr,2)}`);
+      L.push(`• *${r.p.name}*: ${r.w.n||r.pp.tot?parts.join(' · '):'nog niets ingevuld'}`);
+    });
+    L.push('');
+  }
+  // hoogtepunten
+  const hl=[];
+  const topAvg=rows.filter(r=>r.w.avg!=null).sort((a,b)=>b.w.avg-a.w.avg)[0];
+  if(topAvg)hl.push(`🔥 Hoogste gemiddelde: ${topAvg.p.name} (${f1(topAvg.w.avg)})`);
+  const ms=pl.map(p=>{let hf=null,t180=0;nights.forEach(av=>(av.partijen||[]).forEach(pj=>['a','b'].forEach(s=>{if(s==='b'&&av.type!=='training')return;const i=(pj[s].players||[]).indexOf(p.id);if(i<0)return;const x=(pj[s].stats||[])[i]||{};if(x.hf)hf=Math.max(hf||0,x.hf);t180+=+x.t180||0})));return{p,hf,t180}});
+  const hfs=rows.map(r=>{const m=ms.find(x=>x.p.id===r.p.id);return{p:r.p,hf:Math.max(r.w.hf||0,m.hf||0)||null}}).filter(x=>x.hf).sort((a,b)=>b.hf-a.hf)[0];
+  if(hfs)hl.push(`💥 Hoogste finish: ${hfs.p.name} (${hfs.hf})`);
+  const t180=rows.map(r=>({p:r.p,n:(r.w.t180||0)+(ms.find(x=>x.p.id===r.p.id).t180||0)})).filter(x=>x.n);
+  if(t180.length)hl.push(`💯 180's: ${t180.map(x=>`${x.p.name} ${x.n}×`).join(', ')}`);
+  const bd=rows.filter(r=>r.bestD).sort((a,b)=>b.bestD.p-a.bestD.p)[0];
+  if(bd)hl.push(`🎯 Beste dubbel: ${bd.p.name} op ${dname(bd.bestD.t)} (${fmt(bd.bestD.p,0)}%)`);
+  const riser=rows.filter(r=>r.dDbl!=null&&r.dDbl>0).sort((a,b)=>b.dDbl-a.dDbl)[0];
+  if(riser)hl.push(`📊 Grootste stijger dubbels: ${riser.p.name} (${sgn(riser.dDbl,0,'%')})`);
+  if(hl.length){L.push('⭐ *Hoogtepunten*');hl.forEach(x=>L.push(x));L.push('')}
+  // trainingsijver
+  const done=rows.filter(r=>r.pp.tot&&r.pp.dn>=r.pp.tot).map(r=>r.p.name);
+  const todo=rows.filter(r=>r.pp.tot&&r.pp.dn<r.pp.tot).map(r=>`${r.p.name} (${r.pp.dn}/${r.pp.tot})`);
+  if(done.length||todo.length){L.push('✅ *Weekplan*');if(done.length)L.push(`Helemaal klaar: ${done.join(', ')} 👏`);if(todo.length)L.push(`Nog te gaan: ${todo.join(', ')}`);L.push('')}
+  // teamavonden
+  nights.forEach(av=>{
+    const s=avScore(av),r=avRes(av);
+    const wins={};(av.partijen||[]).forEach(pj=>['a','b'].forEach(sd=>{if(sd==='b'&&av.type!=='training')return;const o=sd==='a'?'b':'a';if(pj[sd].legs>pj[o].legs)(pj[sd].players||[]).filter(Boolean).forEach(id=>wins[id]=(wins[id]||0)+1)}));
+    const mvp=Object.entries(wins).sort((a,b)=>b[1]-a[1])[0];
+    if(av.type==='competitie')L.push(`🍺 *Competitie ${av.home===false?'uit bij':'thuis tegen'} ${av.opponent||'tegenstander'}*: ${s.w}–${s.l} ${r==='W'?'— gewonnen! 🏆':r==='V'?'— verloren, volgende keer beter 💪':'— gelijkspel'}`);
+    else L.push(`🍺 *Trainingsavond*: team A ${s.w}–${s.l} team B`);
+    if(mvp)L.push(`Speler van de avond: ${pname(mvp[0])} (${mvp[1]} partij${mvp[1]>1?'en':''} gewonnen)`);
+    L.push('');
+  });
+  L.push('Op naar volgende week! 🎯');
+  return L.join('\n');
+}
+function openRoundup(){
+  const wi=weekInfo(S.weekOff),txt=weekRoundup(S.weekOff);
+  openModal(`<h3>Weekoverzicht</h3><div class="sub">${wi.label} (${wi.range}) · wissel van week met de pijltjes in het Overzicht</div>
+   <div class="fld"><textarea id="rutext" style="min-height:340px;font-size:14px;line-height:1.45">${esc(txt)}</textarea><div class="hint">Je kunt de tekst hier nog aanpassen voordat je kopieert.</div></div>
+   <div class="acts"><button type="button" class="btn ghost" data-act="close">Sluiten</button><button type="button" class="btn" data-act="copyRoundup">📋 Kopieer voor WhatsApp</button></div>`,async()=>null);
+}
+async function copyRoundup(){
+  const ta=$('#rutext');if(!ta)return;const t=ta.value;
+  try{await navigator.clipboard.writeText(t);toast('Gekopieerd! Plak het in de groepsapp.');return}catch(e){}
+  try{ta.focus();ta.select();ta.setSelectionRange(0,t.length);if(document.execCommand('copy')){toast('Gekopieerd! Plak het in de groepsapp.');return}}catch(e){}
+  toast('Kopiëren lukte niet automatisch: selecteer de tekst en kopieer handmatig.');
+}
+
 /* ---------- actions ---------- */
 const ACT={
   close:closeModal,
@@ -918,6 +1001,8 @@ const ACT={
       const ok=await save(()=>S.db.doc('plans/'+p.id+'_'+wk).set({playerId:p.id,week:wk,note:cur?.note||'',items:[...(cur?.items||[]),...pick]}));return ok?null:'Opslaan mislukt.'})},
   planNote:openPlanNote,
   login:d=>openLogin(d.id),
+  roundup:openRoundup,
+  copyRoundup:copyRoundup,
   setup:openSetup,
   logout:()=>{storeSession(null);S.tab='week';render();toast('Uitgelogd.')},
   delRes:d=>openConfirm('Dit resultaat wordt verwijderd.',()=>save(()=>S.db.doc('results/'+d.id).delete())),
