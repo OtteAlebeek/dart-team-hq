@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Darts Team HQ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0d1210;--card:#151d19;--card2:#1b2520;--line:#25322b;--txt:#eef0e8;--mut:#8b9d93;--grn:#2fb36b;--grn2:#1f7a49;--red:#e0503f;--gold:#e8b84a;--r:14px}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--txt);font-family:Barlow,system-ui,sans-serif;font-size:16px;-webkit-text-size-adjust:100%}
+body{padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+button,input,select,textarea{font:inherit;color:inherit}
+.wrap{max-width:600px;margin:0 auto;padding:14px 14px calc(96px + env(safe-area-inset-bottom))}
+header.top{display:flex;align-items:center;gap:10px;margin:6px 0 14px}
+header.top svg{flex:none}
+h1{font-family:'Barlow Condensed';font-size:24px;letter-spacing:.6px;margin:0;text-transform:uppercase;line-height:1}
+.sub{color:var(--mut);font-size:13px}
+h2{font-family:'Barlow Condensed';font-size:18px;text-transform:uppercase;letter-spacing:.7px;margin:22px 0 10px}
+h2 small{font-family:Barlow;text-transform:none;letter-spacing:0;color:var(--mut);font-weight:500;font-size:13px;margin-left:6px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:10px}
+.card.done{border-color:var(--grn2)}
+.row{display:flex;align-items:center;gap:10px}
+.between{justify-content:space-between}
+.grow{flex:1;min-width:0}
+.mut{color:var(--mut)}
+.sm{font-size:13px}
+.xs{font-size:12px}
+.b{font-weight:700}
+.badge{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;padding:3px 7px;border-radius:999px;background:var(--card2);color:var(--mut);border:1px solid var(--line)}
+.badge.g{color:var(--grn);border-color:var(--grn2)}
+.ttl{font-weight:700;font-size:17px}
+.desc{color:var(--mut);font-size:14px;margin-top:6px;line-height:1.35}
+.btn{border:0;border-radius:11px;padding:11px 14px;background:var(--grn);color:#06140c;font-weight:700;cursor:pointer;white-space:nowrap}
+.btn:active{transform:scale(.98)}
+.btn.ghost{background:var(--card2);color:var(--txt);border:1px solid var(--line)}
+.btn.red{background:transparent;color:var(--red);border:1px solid #5a2a24}
+.btn.sm{padding:7px 11px;font-size:14px;border-radius:9px}
+.btn.wide{width:100%}
+.btn[disabled]{opacity:.5}
+.icon{background:none;border:0;color:var(--mut);padding:6px;cursor:pointer;font-size:18px;line-height:1}
+.bar{height:8px;background:var(--card2);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--grn);border-radius:99px}
+.dots{display:flex;gap:5px;margin-top:8px}
+.dots i{width:12px;height:12px;border-radius:50%;border:2px solid var(--line)}
+.dots i.on{background:var(--grn);border-color:var(--grn)}
+.weekbar{display:flex;align-items:center;justify-content:space-between;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:6px;margin-bottom:12px}
+.weekbar .mid{text-align:center}
+.weekbar .mid b{font-family:'Barlow Condensed';font-size:19px;text-transform:uppercase;letter-spacing:.5px}
+.weekbar button{background:var(--card2);border:1px solid var(--line);border-radius:10px;width:40px;height:40px;color:var(--txt);font-size:18px;cursor:pointer}
+.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+@media(min-width:520px){.tiles.t4{grid-template-columns:repeat(4,1fr)}}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 12px}
+.tile .v{font-family:'Barlow Condensed';font-size:28px;font-weight:700;line-height:1.05;font-variant-numeric:tabular-nums}
+.tile .l{color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.5px;font-weight:600}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:10px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--line);background:var(--card);color:var(--txt);border-radius:999px;padding:7px 12px;font-size:14px;font-weight:600;cursor:pointer}
+.chip.on{background:var(--grn);color:#06140c;border-color:var(--grn)}
+.seg{display:flex;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px;margin-bottom:14px}
+.seg button{flex:1;background:none;border:0;border-radius:9px;padding:8px 2px;font-weight:600;font-size:13px;color:var(--mut);cursor:pointer}
+.seg button.on{background:var(--card2);color:var(--txt)}
+.list .it{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.list .it:first-child{border-top:0;padding-top:2px}
+.hbar{display:grid;grid-template-columns:52px 1fr 62px;align-items:center;gap:10px;padding:5px 0;font-variant-numeric:tabular-nums}
+.hbar .bar{height:10px}
+.hbar.best .bar i{background:var(--gold)}
+.hbar.worst .bar i{background:var(--red)}
+table.rank{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+table.rank td{padding:9px 4px;border-top:1px solid var(--line)}
+table.rank tr:first-child td{border-top:0}
+table.rank td.n{text-align:right;font-weight:700;font-size:17px}
+.pos{width:28px;height:28px;border-radius:50%;display:inline-grid;place-items:center;font-weight:700;font-size:13px;background:var(--card2);border:1px solid var(--line)}
+.pos.p1{background:var(--gold);color:#241a02;border-color:var(--gold)}
+.pos.p2{background:#c9ced2;color:#1b1f22;border-color:#c9ced2}
+.pos.p3{background:#c98a52;color:#241405;border-color:#c98a52}
+.mx{overflow-x:auto;margin:0 -14px;padding:0 14px}
+table.matrix{border-collapse:separate;border-spacing:3px;font-variant-numeric:tabular-nums;font-size:13px}
+table.matrix th{font-weight:600;color:var(--mut);padding:2px 4px;white-space:nowrap}
+table.matrix th.pn{text-align:left;color:var(--txt);position:sticky;left:0;background:var(--card);z-index:1}
+table.matrix td{min-width:46px;text-align:center;padding:7px 3px;border-radius:7px;background:var(--card2);font-weight:600}
+table.matrix td.top{outline:2px solid var(--gold)}
+.capnote{border-left:3px solid var(--gold)}
+.lbl{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--gold);margin-bottom:4px}
+.empty{color:var(--mut);text-align:center;padding:22px 10px;border:1px dashed var(--line);border-radius:var(--r);margin-bottom:10px}
+.note{background:#2a2410;border:1px solid #5a4a18;color:#f2dc9a;border-radius:12px;padding:10px 12px;font-size:14px;margin-bottom:12px}
+.center{text-align:center}
+.loading{padding:60px 10px;text-align:center;color:var(--mut)}
+.spin{width:34px;height:34px;border:3px solid var(--line);border-top-color:var(--grn);border-radius:50%;margin:0 auto 14px;animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:rgba(10,14,12,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line);display:flex;justify-content:center;padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:20}
+nav.tabs button{flex:1;max-width:130px;background:none;border:0;color:var(--mut);font-weight:600;font-size:12px;padding:5px 0;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer}
+nav.tabs button.on{color:var(--grn)}
+nav.tabs svg{width:23px;height:23px}
+/* modal */
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:flex-end;justify-content:center;z-index:50}
+#modal.open{display:flex}
+#modal .sheet{background:var(--card);border:1px solid var(--line);border-bottom:0;border-radius:18px 18px 0 0;width:100%;max-width:600px;max-height:92vh;overflow-y:auto;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
+@media(min-width:640px){#modal{align-items:center}#modal .sheet{border-radius:18px;border-bottom:1px solid var(--line)}}
+.sheet h3{font-family:'Barlow Condensed';font-size:21px;text-transform:uppercase;letter-spacing:.5px;margin:0 0 4px}
+.fld{margin-top:12px}
+.fld label{display:block;font-size:13px;font-weight:600;color:var(--mut);margin-bottom:5px}
+.fld input,.fld select,.fld textarea{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:11px 12px;font-size:16px}
+.fld textarea{min-height:70px;resize:vertical}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0 8px}
+.tsel{display:flex;flex-wrap:wrap;gap:6px}
+.tsel label{margin:0}
+.tsel input{display:none}
+.tsel span{display:inline-block;min-width:46px;text-align:center;padding:7px 6px;border-radius:9px;border:1px solid var(--line);background:var(--bg);font-weight:600;font-size:14px;color:var(--txt);cursor:pointer}
+.tsel input:checked+span{background:var(--grn);color:#06140c;border-color:var(--grn)}
+.acts{display:flex;gap:8px;margin-top:18px}
+.acts .btn{flex:1}
+.hint{font-size:13px;color:var(--mut);margin-top:6px}
+.err{color:var(--red);font-size:14px;margin-top:10px;min-height:1px}
+details.pj{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+details.pj summary{display:flex;justify-content:space-between;align-items:center;cursor:pointer;list-style:none}
+details.pj summary::-webkit-details-marker{display:none}
+details.pj[open] summary{margin-bottom:2px}
+.segb{display:block;text-align:center;padding:8px 4px;border-radius:9px;font-weight:600;font-size:14px;color:var(--mut);cursor:pointer}
+input:checked+.segb{background:var(--card2);color:var(--txt)}
+#mform .ot,#mform .ot-b{display:none}
+#mform.is-tr .ot{display:inline}#mform.is-tr .ot-b{display:block}
+#mform.is-tr .oc,#mform.is-tr .oc-b{display:none}
+#toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:#eef0e8;color:#0d1210;font-weight:600;padding:10px 16px;border-radius:12px;opacity:0;transition:.25s;pointer-events:none;z-index:60;max-width:90vw;text-align:center;font-size:14px}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+svg.trend text{fill:var(--mut);font-size:10px;font-family:Barlow}
+.legend{display:flex;gap:14px;font-size:13px;color:var(--mut);margin-top:4px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="17" fill="#151d19" stroke="#25322b"/><circle cx="18" cy="18" r="13" fill="none" stroke="#e0503f" stroke-width="3" stroke-dasharray="5.1 5.1"/><circle cx="18" cy="18" r="8" fill="none" stroke="#2fb36b" stroke-width="3" stroke-dasharray="3.1 3.1"/><circle cx="18" cy="18" r="3" fill="#e0503f"/></svg>
+    <div class="grow"><h1>Darts Team HQ</h1><div class="sub" id="hdrsub">Training · Statistieken · Team</div></div>
+  </header>
+  <main id="main"><div class="loading"><div class="spin"></div>Laden…</div></main>
+</div>
+<nav class="tabs" id="nav"></nav>
+<div id="modal"><div class="sheet" id="sheet"></div></div>
+<div id="toast"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+/* =====================================================================
+   STAP 1 VAN DE INSTALLATIE: plak hieronder jouw firebaseConfig
+   (Firebase console > Projectinstellingen > Je apps > Web-app > Config)
+   ===================================================================== */
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyD8vnG9cs5cBDZZooqycPo5SFPJXPT0q6Q",
+  authDomain: "darts-team-hq.firebaseapp.com",
+  projectId: "darts-team-hq",
+  storageBucket: "darts-team-hq.firebasestorage.app",
+  messagingSenderId: "1005158545741",
+  appId: "1:1005158545741:web:22671867ad8bd130e09f04"
+};
+</script>
+<script>
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=v=>{if(v==null||v==='')return null;const n=parseFloat(String(v).replace(',','.'));return isFinite(n)?n:null};
+const fmt=(v,d=1)=>v==null||!isFinite(v)?'—':v.toFixed(d).replace('.',',');
+const pct=v=>v==null||!isFinite(v)?'—':fmt(v,1)+'%';
+const dname=t=>+t===25?'Bull':'D'+t;
+const tname=t=>+t===25?'Bull':String(t);
+const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const fdate=s=>{try{return new Date(s+'T12:00').toLocaleDateString('nl-NL',{day:'numeric',month:'short'})}catch(e){return s}};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const KINDS={doubles:'Dubbeltraining',x01:'501-sessie',scoring:'Scoringstraining',tactics:'Tactics',checkout:'Finishtraining',custom:'Vrije oefening'};
+const TARGETS=[20,19,18,17,16,15,14,13,12,11,10,9,8,7,6,5,4,3,2,1,25];
+
+function isoWeek(d){const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));const day=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-day);const y=t.getUTCFullYear();const ys=new Date(Date.UTC(y,0,1));const w=Math.ceil(((t-ys)/86400000+1)/7);return y+'-W'+String(w).padStart(2,'0')}
+function weekInfo(off){const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()+off*7);const day=(d.getDay()+6)%7;const mon=new Date(d);mon.setDate(d.getDate()-day);const sun=new Date(mon);sun.setDate(mon.getDate()+6);const key=isoWeek(d);const f=x=>x.toLocaleDateString('nl-NL',{day:'numeric',month:'short'});return{key,label:'Week '+parseInt(key.split('W')[1],10),range:f(mon)+' – '+f(sun),off}}
+
+/* ---------- state ---------- */
+const S={db:null,user:null,myId:null,captain:false,boot:false,fatal:null,
+  ready:{players:false,exercises:false,plans:false,results:false,metingen:false,avonden:false},confirmed:{players:false,exercises:false,plans:false,results:false,metingen:false,avonden:false},
+  avonden:{},metingen:{},players:{},exercises:{},plans:{},results:[],
+  tab:'week',capTab:'overzicht',weekOff:0,planPlayer:null,statsPlayer:null,statsRange:'all',rankSort:'avg',loadNote:'',noWrite:false};
+
+const playersList=()=>Object.values(S.players).filter(p=>!p.archived).sort((a,b)=>String(a.name).localeCompare(String(b.name)));
+const exList=()=>Object.values(S.exercises).filter(e=>!e.archived).sort((a,b)=>String(a.name).localeCompare(String(b.name)));
+const me=()=>{const s=S.session&&S.players[S.session];return s&&!s.archived?s:null};
+const LS_KEY='dthq_session_v1';
+function loadSession(){try{return localStorage.getItem(LS_KEY)}catch(e){return null}}
+function storeSession(v){S.session=v;try{v?localStorage.setItem(LS_KEY,v):localStorage.removeItem(LS_KEY)}catch(e){}}
+function sha256(s){const K=[],H=[];let n=2,c=0;const isP=x=>{for(let i=2;i*i<=x;i++)if(x%i===0)return false;return true};const fr=x=>((x-Math.floor(x))*4294967296)|0;while(c<64){if(isP(n)){if(c<8)H[c]=fr(Math.pow(n,1/2));K[c]=fr(Math.pow(n,1/3));c++}n++}
+  const bytes=Array.from(unescape(encodeURIComponent(s))).map(ch=>ch.charCodeAt(0));const l=bytes.length*8;bytes.push(0x80);while(bytes.length%64!==56)bytes.push(0);for(let i=7;i>=0;i--)bytes.push(i>3?0:(l>>>(i*8))&255);
+  const r=(x,y)=>(x>>>y)|(x<<(32-y));const h=H.slice();for(let o=0;o<bytes.length;o+=64){const w=[];for(let i=0;i<16;i++)w[i]=(bytes[o+i*4]<<24)|(bytes[o+i*4+1]<<16)|(bytes[o+i*4+2]<<8)|bytes[o+i*4+3];for(let i=16;i<64;i++){const s0=r(w[i-15],7)^r(w[i-15],18)^(w[i-15]>>>3),s1=r(w[i-2],17)^r(w[i-2],19)^(w[i-2]>>>10);w[i]=(w[i-16]+s0+w[i-7]+s1)|0}
+  let [A,B,C,D,E,F,G,I]=h;for(let i=0;i<64;i++){const t1=(I+(r(E,6)^r(E,11)^r(E,25))+((E&F)^(~E&G))+K[i]+w[i])|0,t2=((r(A,2)^r(A,13)^r(A,22))+((A&B)^(A&C)^(B&C)))|0;I=G;G=F;F=E;E=(D+t1)|0;D=C;C=B;B=A;A=(t1+t2)|0}
+  h[0]=(h[0]+A)|0;h[1]=(h[1]+B)|0;h[2]=(h[2]+C)|0;h[3]=(h[3]+D)|0;h[4]=(h[4]+E)|0;h[5]=(h[5]+F)|0;h[6]=(h[6]+G)|0;h[7]=(h[7]+I)|0}
+  return h.map(x=>(x>>>0).toString(16).padStart(8,'0')).join('')}
+async function pinHash(pid,pin){return sha256('dthq:'+pid+':'+pin)}
+function openLogin(pid){
+  const p=S.players[pid];if(!p)return;
+  if(!p.pinHash){toast('Er is nog geen pincode voor '+p.name+'. Vraag het de captain.');return}
+  openModal(`<h3>Hoi ${esc(p.name)}</h3><div class="sub">Vul je pincode in</div>${fld('Pincode',`<input name="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="8" style="font-size:24px;letter-spacing:8px;text-align:center" autofocus>`)}${acts('Inloggen')}`,async fd=>{
+    const pin=String(fd.get('pin')||'').trim();if(!pin)return'Vul je pincode in.';
+    if(await pinHash(p.id,pin)!==p.pinHash){await sleep(600);return'Onjuiste pincode.'}
+    storeSession(p.id);toast('Welkom, '+p.name+'! 🎯');return null;
+  });
+}
+const planOf=(pid,wk)=>S.plans[pid+'_'+wk];
+const itemCfg=(item)=>{const ex=S.exercises[item.exerciseId];return Object.assign({},ex?.config||{},item.config||{})};
+const doneCount=(pid,wk,item)=>S.results.filter(r=>r.playerId===pid&&r.planWeek===wk&&r.planItemId===item.id).length;
+function planProgress(pid,wk){const pl=planOf(pid,wk);let tot=0,dn=0;(pl?.items||[]).filter(it=>!it.extra).forEach(it=>{const t=Math.max(1,+it.times||1);tot+=t;dn+=Math.min(t,doneCount(pid,wk,it))});return{tot,dn}}
+
+function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(()=>el.classList.remove('show'),2600)}
+
+async function save(fn){
+  try{await fn();return true}
+  catch(e){
+    const c=e&&e.code;
+    if(c==='unavailable'){await sleep(500+Math.random()*700);try{await fn();return true}catch(e2){toast('Opslaan mislukt, probeer het zo opnieuw.');return false}}
+    if(c==='permission-denied'){toast('Geen toegang tot de database. Controleer de Firestore-regels (zie installatie).');return false}
+    if(c==='invalid-argument'){toast('Ongeldige gegevens, opslaan mislukt.');return false}
+    if(c==='resource-exhausted'){toast('Daglimiet van de database bereikt. Morgen weer.');return false}
+    toast('Opslaan mislukt.');return false;
+  }
+}
+
+/* ---------- stats ---------- */
+function statsFor(pid,range,filt){
+  const cut=range==='4w'?new Date(Date.now()-28*864e5).toISOString().slice(0,10):null;
+  const rs=S.results.filter(r=>r.playerId===pid&&(!cut||r.date>=cut)&&(!filt||filt(r)));
+  const st={n:rs.length,legs:0,avgSum:0,f9Sum:0,f9Legs:0,dad:0,co:0,t100:0,t140:0,t180:0,hf:null,best:null,sessions:[],dbl:{},dblHits:0,dblDarts:0,scoring:{},tacM:0,tacR:0,fin:{},custom:{}};
+  rs.slice().sort((a,b)=>(a.date+a.createdAt).localeCompare(b.date+b.createdAt)).forEach(r=>{
+    const v=r.values||{},c=r.config||{};
+    if(r.kind==='x01'){
+      const legs=Math.max(1,+v.legs||1);
+      if(v.avg!=null){st.legs+=legs;st.avgSum+=v.avg*legs}
+      if(v.first9!=null){st.f9Legs+=legs;st.f9Sum+=v.first9*legs}
+      if(v.dad!=null&&v.co!=null){st.dad+=v.dad;st.co+=v.co}
+      st.t100+=+v.t100||0;st.t140+=+v.t140||0;st.t180+=+v.t180||0;
+      if(v.hf!=null)st.hf=Math.max(st.hf||0,v.hf);
+      if(v.best!=null&&v.best>=9)st.best=st.best==null?v.best:Math.min(st.best,v.best);
+      st.sessions.push({date:r.date,avg:v.avg,f9:v.first9});
+    }else if(r.kind==='doubles'){
+      const darts=+c.darts||30;
+      Object.entries(v.hits||{}).forEach(([t,h])=>{if(h==null)return;const o=st.dbl[t]||(st.dbl[t]={hits:0,darts:0});o.hits+=+h;o.darts+=darts;st.dblHits+=+h;st.dblDarts+=darts});
+    }else if(r.kind==='scoring'){
+      const t=String(c.target||20),o=st.scoring[t]||(st.scoring[t]={darts:0,tr:0,si:0});
+      o.darts+=+c.darts||0;o.tr+=+v.trebles||0;o.si+=+v.singles||0;
+    }else if(r.kind==='tactics'){
+      if(v.mpr!=null&&v.rounds){st.tacM+=v.mpr*v.rounds;st.tacR+=+v.rounds}
+    }else if(r.kind==='checkout'){
+      const k=String(c.start||'?'),o=st.fin[k]||(st.fin[k]={att:0,ok:0});o.att+=+c.attempts||0;o.ok+=+v.success||0;
+    }else if(r.kind==='custom'){
+      const k=r.exerciseId,o=st.custom[k]||(st.custom[k]={name:r.exName,unit:c.unit||'',hb:c.higherBetter!==false,scores:[]});o.scores.push(+v.score);
+    }
+  });
+  st.avg=st.legs?st.avgSum/st.legs:null;
+  st.f9=st.f9Legs?st.f9Sum/st.f9Legs:null;
+  st.coPct=st.dad?st.co/st.dad*100:null;
+  st.dblPct=st.dblDarts?st.dblHits/st.dblDarts*100:null;
+  st.mpr=st.tacR?st.tacM/st.tacR:null;
+  return st;
+}
+function trainings4w(pid){const cut=new Date(Date.now()-28*864e5).toISOString().slice(0,10);return S.results.filter(r=>r.playerId===pid&&r.date>=cut).length}
+function weakestDoubles(st,n=3){return Object.entries(st.dbl).filter(([,o])=>o.darts>=9).map(([t,o])=>({t,p:o.hits/o.darts*100})).sort((a,b)=>a.p-b.p).slice(0,n)}
+
+/* suggested plan: rule-based on the player's own stats vs. the team */
+function exOfKind(kind,prefer){const l=exList().filter(e=>e.kind===kind);return (prefer&&l.find(e=>e.id===prefer))||l[0]||null}
+function suggestPlan(pid){
+  const recent=statsFor(pid,'4w'),all=statsFor(pid,'all');
+  const st=recent.n>=4?recent:all;
+  const team=playersList().map(p=>statsFor(p.id,'all'));
+  const tavg=k=>{const v=team.map(s=>s[k]).filter(x=>x!=null);return v.length?v.reduce((a,b)=>a+b,0)/v.length:null};
+  const below=(k)=>st[k]!=null&&tavg(k)!=null&&st[k]<tavg(k);
+  const out=[];
+  const add=(ex,times,why,config)=>{if(ex)out.push({id:uid('i'),exerciseId:ex.id,times,note:why,source:'suggest',...(config?{config}:{})})};
+  // 1. doubles: always, aimed at weakest doubles
+  const wd=weakestDoubles(all,3);
+  const dEx=exOfKind('doubles','ex-dubbels3x10');
+  if(wd.length>=2)add(dEx,3,'Zwakste dubbels: '+wd.map(d=>dname(d.t)+' '+fmt(d.p,0)+'%').join(', '),{targets:wd.map(d=>+d.t)});
+  else add(dEx,3,'Nog weinig dubbeldata: we meten eerst je basis-dubbels.',null);
+  // 2. 501 sessions: always (the core data source)
+  add(exOfKind('x01','ex-501'),2,st.avg==null?'Nulmeting: zet je eerste gemiddelde neer.':'Houd je gemiddelde bij (nu '+fmt(st.avg)+').');
+  // 3. scoring if average is weak
+  const sc=exOfKind('scoring','ex-t20');
+  if(st.avg==null||below('avg')||st.avg<55)add(sc,2,st.avg==null?'Scoring opbouwen.':below('avg')?'Gemiddelde ('+fmt(st.avg)+') onder het teamgemiddelde ('+fmt(tavg('avg'))+').':'Gemiddelde ('+fmt(st.avg)+') omhoog richting 55+.');
+  else add(sc,1,'Scoring op peil houden.');
+  // 4. finishing if checkout is weak
+  const fin=exOfKind('checkout','ex-finish121');
+  if(st.coPct==null||below('coPct')||st.coPct<30)add(fin,2,st.coPct==null?'Finishen oefenen.':'Checkout '+pct(st.coPct)+' – daar valt winst te halen.');
+  // 5. Bob's 27 when doubles are weak overall
+  const bobs=exList().find(e=>e.kind==='custom'&&/bob/i.test(e.name));
+  if(bobs&&(st.dblPct==null||below('dblPct')||st.dblPct<20))add(bobs,1,'Dubbels onder druk: '+(st.dblPct==null?'basis leggen.':pct(st.dblPct)+' raak.'));
+  // 6. tactics
+  const tac=exOfKind('tactics','ex-tactics');
+  if(st.mpr==null||below('mpr')||st.mpr<2)add(tac,2,st.mpr==null?'Nog geen tactics-data.':'MPR '+fmt(st.mpr,2)+' kan omhoog.');
+  else add(tac,1,'Tactics scherp houden.');
+  return out;
+}
+/* metingen (nulmeting / hermeting) */
+const metList=()=>Object.values(S.metingen).sort((a,b)=>String(a.startedAt).localeCompare(String(b.startedAt)));
+function metingItems(mid){
+  const items=[];
+  const add=(ex,times,note,config)=>{if(ex)items.push({id:uid('i'),exerciseId:ex.id,times,note,meting:mid,...(config?{config}:{})})};
+  add(S.exercises['ex-alledubbels'],1,'Alle dubbels + bull, 3 beurten (9 pijlen) per dubbel.',{targets:TARGETS.slice(),darts:9});
+  add(exOfKind('x01','ex-501'),1,'Speel 10 legs 501 achter elkaar en vul de totalen in.');
+  add(exOfKind('scoring','ex-t20'),1,'99 pijlen op de 20.',{target:20,darts:99});
+  add(exOfKind('tactics','ex-tactics'),1,'Speel 3 potjes; vul het totaal aantal beurten en je gemiddelde MPR in.');
+  add(exOfKind('checkout','ex-finish121'),1,'10 pogingen op 121, 9 pijlen per poging.',{start:121,attempts:10,dartsPer:9});
+  add(exList().find(e=>e.kind==='custom'&&/bob/i.test(e.name)),1,'1 keer.');
+  return items;
+}
+async function startMeting(){
+  const pl=playersList(),nr=metList().length,wi=weekInfo(S.weekOff),mid=uid('m-');
+  const name=nr===0?'Nulmeting':'Hermeting '+nr;
+  if(!S.exercises['ex-alledubbels']||S.exercises['ex-alledubbels'].archived){
+    const ex={name:'Alle dubbels',kind:'doubles',desc:'Gooi op elke dubbel (D1 t/m D20 en bull) 3 beurten van 3 pijlen. Tel per dubbel hoeveel pijlen raak waren.',config:{targets:TARGETS.slice(),darts:9},archived:false,createdAt:new Date().toISOString()};
+    if(!(await save(()=>S.db.doc('exercises/ex-alledubbels').set(ex))))return false;
+    S.exercises['ex-alledubbels']={id:'ex-alledubbels',...ex};
+  }
+  if(!(await save(()=>S.db.doc('metingen/'+mid).set({name,week:wi.key,label:wi.label+' ('+wi.range+')',startedAt:new Date().toISOString(),baseline:nr===0}))))return false;
+  for(const p of pl){
+    const cur=planOf(p.id,wi.key);
+    if(!(await save(()=>S.db.doc('plans/'+p.id+'_'+wi.key).set({playerId:p.id,week:wi.key,note:cur?.note||'',items:[...metingItems(mid),...(cur?.items||[])]}))))return false;
+  }
+  toast(name+' gestart voor '+pl.length+' spelers.');return true;
+}
+function metingProgress(m,pid){const pl=planOf(pid,m.week);let tot=0,dn=0;(pl?.items||[]).filter(i=>i.meting===m.id).forEach(it=>{const t=Math.max(1,+it.times||1);tot+=t;dn+=Math.min(t,doneCount(pid,m.week,it))});return{tot,dn}}
+const mStats=(pid,mid)=>statsFor(pid,'all',r=>r.meting===mid);
+function delta(a,b,d=1,unit=''){if(a==null||b==null)return '<span class="mut">—</span>';const x=b-a;const c=x>0.049?'var(--grn)':x<-0.049?'var(--red)':'var(--mut)';return `<span style="color:${c};font-weight:700">${x>0?'+':''}${fmt(x,d)}${unit}</span>`}
+// baseline vs. "now" (latest hermeting with data, else last 4 weeks of normal training)
+function compareFor(pid){
+  const ms=metList();if(!ms.length)return null;
+  const b=mStats(pid,ms[0].id);if(!b.n)return null;
+  for(let i=ms.length-1;i>0;i--){const s=mStats(pid,ms[i].id);if(s.n)return{base:b,now:s,baseName:ms[0].name,nowName:ms[i].name,herm:true}}
+  return{base:b,now:statsFor(pid,'4w',r=>!r.meting),baseName:ms[0].name,nowName:'Laatste 4 weken',herm:false};
+}
+const CMP=[['3-dart gem.','avg',1,''],['First 9','f9',1,''],['Checkout','coPct',1,'%'],['Dubbel raak','dblPct',1,'%'],['Tactics MPR','mpr',2,'']];
+function compareHtml(pid){
+  const c=compareFor(pid);if(!c)return'';
+  const val=(s,k,d,u)=>s[k]==null?'—':(u==='%'?pct(s[k]):fmt(s[k],d));
+  let h=`<h2>Sinds ${esc(c.baseName.toLowerCase())}</h2><div class="card"><table class="rank"><tr><td class="xs mut"></td><td class="xs mut" style="text-align:right">${esc(c.baseName)}</td><td class="xs mut" style="text-align:right">${esc(c.nowName)}</td><td class="xs mut" style="text-align:right">Verschil</td></tr>`+
+    CMP.map(([l,k,d,u])=>`<tr><td class="b">${l}</td><td style="text-align:right">${val(c.base,k,d,u)}</td><td style="text-align:right">${val(c.now,k,d,u)}</td><td style="text-align:right">${delta(c.base[k],c.now[k],d,u)}</td></tr>`).join('')+`</table>`;
+  const ch=Object.keys(c.base.dbl).filter(t=>c.now.dbl[t]).map(t=>{const a=c.base.dbl[t],n=c.now.dbl[t];return{t,d:n.hits/n.darts*100-a.hits/a.darts*100}}).sort((x,y)=>y.d-x.d);
+  if(ch.length>=2){const up=ch.slice(0,3).filter(x=>x.d>0),dn=ch.slice(-3).reverse().filter(x=>x.d<0);
+    if(up.length)h+=`<div class="sm" style="margin-top:8px">📈 Grootste stijgers: ${up.map(x=>`<b>${dname(x.t)}</b> ${delta(0,x.d,0,'%')}`).join(', ')}</div>`;
+    if(dn.length)h+=`<div class="sm" style="margin-top:4px">📉 Achteruit: ${dn.map(x=>`<b>${dname(x.t)}</b> ${delta(0,x.d,0,'%')}`).join(', ')}</div>`}
+  if(!c.herm)h+=`<div class="hint">Vergeleken met je gewone trainingen van de laatste 4 weken. Na een hermeting zie je hier de eerlijke vergelijking.</div>`;
+  return h+`</div>`;
+}
+function metingCard(){
+  const ms=metList(),pl=playersList(),wi=weekInfo(S.weekOff);
+  let h=`<h2>Metingen</h2>`;
+  if(!ms.length)return h+`<div class="card"><div class="sm">Start met een <b>nulmeting</b>. Alle spelers krijgen dan voor <b>${wi.label}</b> hetzelfde vaste plan: alle dubbels (9 pijlen per dubbel), 10 legs 501, 99 pijlen op de 20, 3 potjes tactics, finish 121 en Bob's 27.</div><button class="btn wide" style="margin-top:10px" data-act="startMeting">Nulmeting starten</button></div>`;
+  const last=ms[ms.length-1];
+  h+=`<div class="card"><div class="row between"><div class="ttl">${esc(last.name)}</div><span class="sub">${esc(last.label||last.week)}</span></div><div class="list" style="margin-top:6px">`+
+    pl.map(p=>{const mp=metingProgress(last,p.id);return `<div class="it"><div style="width:100px" class="b">${esc(p.name)}</div><div class="grow">${bar(mp.tot?mp.dn/mp.tot*100:0)}</div><div class="sm" style="width:44px;text-align:right">${mp.tot?mp.dn+'/'+mp.tot:'—'}</div></div>`}).join('')+`</div>`;
+  const rows=pl.map(p=>({p,c:compareFor(p.id)})).filter(x=>x.c);
+  if(rows.length)h+=`<div class="lbl" style="color:var(--mut);margin-top:12px">Vooruitgang t.o.v. ${esc(ms[0].name.toLowerCase())}</div><table class="rank"><tr><td></td><td class="xs mut" style="text-align:right">Gem.</td><td class="xs mut" style="text-align:right">CO</td><td class="xs mut" style="text-align:right">Dubbel</td></tr>${rows.map(({p,c})=>`<tr><td class="b">${esc(p.name)}</td><td style="text-align:right">${delta(c.base.avg,c.now.avg)}</td><td style="text-align:right">${delta(c.base.coPct,c.now.coPct,1,'%')}</td><td style="text-align:right">${delta(c.base.dblPct,c.now.dblPct,1,'%')}</td></tr>`).join('')}</table>`;
+  h+=`<button class="btn ghost wide" style="margin-top:12px" data-act="startMeting">Hermeting starten (${wi.label})</button><div class="hint center">Tip: elke 6–8 weken een hermeting.</div></div>`;
+  return h;
+}
+function suggestList(items,checkable){
+  return items.map((it,i)=>{const ex=S.exercises[it.exerciseId];return `<div class="card" style="padding:11px 12px;margin-bottom:8px"><label class="row" style="align-items:flex-start;gap:10px;cursor:pointer">${checkable?`<input type="checkbox" name="s" value="${i}" checked style="width:20px;height:20px;margin-top:2px;flex:none">`:''}<div class="grow"><div class="b">${esc(ex.name)} <span class="mut">× ${it.times}</span></div><div class="sm mut">${esc(cfgSummary(ex.kind,Object.assign({},ex.config||{},it.config||{})))}</div><div class="sm" style="color:var(--gold);margin-top:3px">↳ ${esc(it.note)}</div></div></label></div>`}).join('');
+}
+
+function resultSummary(r){
+  const v=r.values||{},c=r.config||{};
+  switch(r.kind){
+    case'doubles':{const ent=Object.entries(v.hits||{});const h=ent.reduce((s,[,x])=>s+(+x||0),0),d=ent.length*(+c.darts||30);return ent.map(([t,x])=>dname(t)+' '+x+'/'+(c.darts||30)).join(' · ')+' — '+pct(d?h/d*100:null)}
+    case'x01':return fmt(v.avg)+' gem'+(v.first9!=null?' · F9 '+fmt(v.first9):'')+(v.dad?' · CO '+pct(v.co/v.dad*100):'')+(v.t180?' · '+v.t180+'×180':'')+' · '+(v.legs||1)+' legs';
+    case'scoring':return 'T'+tname(c.target)+': '+v.trebles+'/'+c.darts+' ('+pct(c.darts?v.trebles/c.darts*100:null)+')';
+    case'tactics':return 'MPR '+fmt(v.mpr,2)+' · '+v.rounds+' beurten';
+    case'checkout':return v.success+'/'+c.attempts+' uitgegooid';
+    case'custom':return fmt(+v.score,0)+' '+esc(c.unit||'');
+  }return'';
+}
+function cfgSummary(kind,c){
+  c=c||{};
+  if(kind==='doubles')return (c.targets||[]).map(dname).join(' · ')+' — '+(c.darts||30)+' pijlen per dubbel';
+  if(kind==='scoring')return 'Op '+(+c.target===25?'de bull':'de '+c.target)+' — '+(c.darts||99)+' pijlen';
+  if(kind==='checkout')return 'Finish '+(c.start||'?')+' — '+(c.attempts||10)+' pogingen van '+(c.dartsPer||9)+' pijlen';
+  if(kind==='custom')return c.unit?('Score in '+c.unit+(c.higherBetter===false?' (lager is beter)':'')):'';
+  if(kind==='x01')return 'Neem de cijfers over uit je eigen dart-app';
+  if(kind==='tactics')return '10 t/m 20 + bull';
+  return'';
+}
+
+/* ---------- small renderers ---------- */
+function weekbar(){const wi=weekInfo(S.weekOff);return `<div class="weekbar"><button data-act="wk" data-d="-1" aria-label="Vorige week">‹</button><div class="mid"><b>${wi.label}</b><div class="sub">${wi.range}${S.weekOff===0?' · deze week':''}</div></div><button data-act="wk" data-d="1" aria-label="Volgende week">›</button></div>`}
+function tile(v,l){return `<div class="tile"><div class="v">${v}</div><div class="l">${l}</div></div>`}
+function bar(p){return `<div class="bar"><i style="width:${Math.max(0,Math.min(100,p||0))}%"></i></div>`}
+function trendSvg(ss){
+  const pts=ss.filter(s=>s.avg!=null);if(pts.length<2)return'';
+  const W=340,H=130,L=30,R=8,T=10,B=20;
+  const ys=pts.flatMap(s=>[s.avg,s.f9]).filter(v=>v!=null);let mn=Math.min(...ys),mx=Math.max(...ys);if(mx-mn<6){mn-=3;mx+=3}mn=Math.floor(mn/5)*5;mx=Math.ceil(mx/5)*5;
+  const x=i=>L+(W-L-R)*(pts.length===1?0:i/(pts.length-1)),y=v=>T+(H-T-B)*(1-(v-mn)/(mx-mn));
+  const line=(k,col)=>{const p=pts.map((s,i)=>s[k]==null?null:[x(i),y(s[k])]).filter(Boolean);if(p.length<2)return'';return `<polyline fill="none" stroke="${col}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" points="${p.map(a=>a.join(',')).join(' ')}"/>`+p.map(a=>`<circle cx="${a[0]}" cy="${a[1]}" r="2.8" fill="${col}"/>`).join('')};
+  let g='';for(let k=0;k<=2;k++){const v=mn+(mx-mn)*k/2;g+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="#25322b"/><text x="${L-5}" y="${y(v)+3}" text-anchor="end">${Math.round(v)}</text>`}
+  g+=`<text x="${L}" y="${H-5}">${fdate(pts[0].date)}</text><text x="${W-R}" y="${H-5}" text-anchor="end">${fdate(pts[pts.length-1].date)}</text>`;
+  return `<svg class="trend" viewBox="0 0 ${W} ${H}" width="100%">${g}${line('f9','#e8b84a')}${line('avg','#2fb36b')}</svg><div class="legend"><span><i style="background:#2fb36b"></i>3-dart gemiddelde</span><span><i style="background:#e8b84a"></i>First 9</span></div>`;
+}
+function historyList(rs,canDel){
+  if(!rs.length)return `<div class="empty">Nog niets ingevuld.</div>`;
+  return `<div class="card list">${rs.map(r=>`<div class="it"><div class="grow"><div class="b">${esc(r.exName||'Oefening')}</div><div class="sm mut">${fdate(r.date)} · ${resultSummary(r)}</div>${r.note?`<div class="xs mut">“${esc(r.note)}”</div>`:''}</div>${canDel(r)?`<button class="icon" data-act="delRes" data-id="${esc(r.id)}" aria-label="Verwijderen">✕</button>`:''}</div>`).join('')}</div>`;
+}
+const byNewest=(a,b)=>(b.date+(b.createdAt||'')).localeCompare(a.date+(a.createdAt||''));
+
+/* ---------- views ---------- */
+function viewClaim(){
+  const pl=playersList();
+  let h=`<h2>Inloggen</h2>`;
+  if(!pl.length)return `<h2>Welkom bij Darts Team HQ</h2><div class="empty">Er is nog geen team. Ben jij de captain? Maak dan eerst jezelf aan.<br><br><button class="btn" data-act="setup">Team opzetten</button></div>`;
+  return h+`<p class="mut sm">Tik op je naam en vul je pincode in. Je blijft op dit apparaat ingelogd.</p>`+pl.map(p=>`<button class="btn ghost wide" style="margin-bottom:8px;text-align:left;display:flex;justify-content:space-between" data-act="login" data-id="${esc(p.id)}"><span><b>${esc(p.name)}</b></span><span class="mut sm">${p.pinHash?'🔒':'geen pincode'}</span></button>`).join('');
+}
+
+function viewWeek(p){
+  const wi=weekInfo(S.weekOff),plan=planOf(p.id,wi.key),allItems=(plan?.items||[]).filter(it=>S.exercises[it.exerciseId]);
+  const items=allItems.filter(it=>!it.extra),extras=allItems.filter(it=>it.extra);
+  const {tot,dn}=planProgress(p.id,wi.key);
+  let h=`<div class="row between" style="margin-bottom:10px"><div><div class="sub">Hoi · <a href="#" data-act="logout" style="color:var(--mut)">wissel speler</a></div><div class="ttl" style="font-size:21px">${esc(p.name)}</div></div>${tot?`<div style="text-align:right"><div class="ttl">${dn}/${tot}</div><div class="sub">gedaan</div></div>`:''}</div>`;
+  h+=weekbar();
+  if(tot)h+=`<div style="margin:-4px 0 14px">${bar(dn/tot*100)}</div>`;
+  if(plan?.note)h+=`<div class="card capnote"><div class="lbl">Van de captain</div>${esc(plan.note)}</div>`;
+  const card=it=>{
+    const ex=S.exercises[it.exerciseId],t=Math.max(1,+it.times||1),d=doneCount(p.id,wi.key,it),ok=d>=t;
+    return `<div class="card ${ok?'done':''}"><div class="row between"><div class="grow"><span class="badge ${ok?'g':''}">${ok?'✓ Klaar':KINDS[ex.kind]}</span>${it.extra?' <span class="badge">eigen keuze</span>':''}${it.meting?' <span class="badge" style="color:var(--gold);border-color:#5a4a18">'+esc(S.metingen[it.meting]?.name||'meting')+'</span>':''}<div class="ttl" style="margin-top:6px">${esc(ex.name)}</div></div><div class="ttl">${Math.min(d,t)}<span class="mut">/${t}</span></div></div>
+    <div class="desc">${esc(cfgSummary(ex.kind,itemCfg(it)))}</div>${ex.desc?`<div class="desc">${esc(ex.desc)}</div>`:''}${it.note?`<div class="desc" style="color:var(--gold)">↳ ${esc(it.note)}</div>`:''}
+    <div class="row between" style="margin-top:10px"><div class="dots">${Array.from({length:t},(_,i)=>`<i class="${i<d?'on':''}"></i>`).join('')}</div><div class="row" style="gap:6px">${it.extra?`<button class="icon" data-act="delExtra" data-id="${esc(it.id)}" aria-label="Verwijderen">✕</button>`:''}<button class="btn sm ${ok?'ghost':''}" data-act="enter" data-item="${esc(it.id)}">Invullen</button></div></div></div>`;
+  };
+  if(!items.length){
+    const sug=S.weekOff>=0?suggestPlan(p.id):[];
+    if(sug.length){
+      h+=`<div class="card capnote"><div class="lbl">Voorgesteld plan</div><div class="sm">De captain heeft nog geen plan gemaakt. Dit voorstel is gebaseerd op jouw statistieken.</div></div>`+suggestList(sug,false)+`<button class="btn wide" data-act="useSuggest">Gebruik dit plan</button><div class="hint center" style="margin-bottom:12px">De captain kan het daarna nog aanpassen.</div>`;
+    }else h+=`<div class="empty">Nog geen weekplan voor deze week.</div>`;
+  }
+  items.forEach(it=>{h+=card(it)});
+  if(tot&&dn>=tot)h+=`<div class="card" style="border-color:var(--gold);text-align:center"><div class="ttl">💪 Weekplan klaar!</div><div class="sm mut" style="margin:4px 0 10px">Zin in meer? Kies zelf iets waar je aan wilt werken.</div><button class="btn" data-act="addExtra">+ Extra oefening</button></div>`;
+  if(extras.length){h+=`<h2>Eigen extra's</h2>`;extras.forEach(it=>{h+=card(it)})}
+  if(!items.length)h+=`<button class="btn ghost wide" data-act="addExtra" style="margin-top:4px">+ Eigen oefening toevoegen</button>`;
+  h+=`<button class="btn ghost wide" data-act="enterFree" style="margin-top:8px">+ Losse training invullen</button>`;
+  const rs=S.results.filter(r=>r.playerId===p.id&&r.week===wi.key).sort(byNewest);
+  h+=`<h2>Ingevuld deze week</h2>`+historyList(rs,r=>r.playerId===me()?.id||S.captain);
+  return h;
+}
+
+function viewStats(mp){
+  const pl=playersList();
+  let pid=S.captain?(S.statsPlayer&&S.players[S.statsPlayer]?S.statsPlayer:(mp?.id||pl[0]?.id)):mp?.id;
+  if(!pid)return viewClaim();
+  const p=S.players[pid],st=statsFor(pid,S.statsRange);
+  let h='';
+  if(S.captain&&pl.length>1)h+=`<div class="chips">${pl.map(x=>`<button class="chip ${x.id===pid?'on':''}" data-act="statsP" data-id="${esc(x.id)}">${esc(x.name)}</button>`).join('')}</div>`;
+  h+=`<div class="row between"><div class="ttl" style="font-size:21px">${esc(p.name)}</div><div class="seg" style="margin:0;padding:3px"><button class="${S.statsRange==='all'?'on':''}" data-act="range" data-r="all" style="padding:6px 10px">Alles</button><button class="${S.statsRange==='4w'?'on':''}" data-act="range" data-r="4w" style="padding:6px 10px">4 weken</button></div></div>`;
+  h+=`<div class="tiles t4" style="margin-top:12px">${tile(fmt(st.avg),'3-dart gem.')}${tile(fmt(st.f9),'First 9')}${tile(pct(st.coPct),'Checkout')}${tile(pct(st.dblPct),'Dubbel raak')}${tile(fmt(st.mpr,2),'Tactics MPR')}${tile(st.t180,'180s')}${tile(st.hf??'—','Hoogste finish')}${tile(st.best??'—','Beste leg')}</div>`;
+  h+=compareHtml(pid);
+  h+=matchHtml(pid);
+  if(!st.n)return h+`<div class="empty" style="margin-top:12px">Nog geen resultaten${S.statsRange==='4w'?' in de laatste 4 weken':''}.</div>`;
+  const tr=trendSvg(st.sessions);if(tr)h+=`<h2>Verloop 501</h2><div class="card">${tr}</div>`;
+  const dbl=Object.entries(st.dbl).map(([t,o])=>({t,p:o.hits/o.darts*100,o})).sort((a,b)=>b.p-a.p);
+  if(dbl.length){h+=`<h2>Dubbels <small>raak per pijl</small></h2><div class="card">`+dbl.map((d,i)=>`<div class="hbar ${dbl.length>1&&i===0?'best':''} ${dbl.length>1&&i===dbl.length-1?'worst':''}"><b>${dname(d.t)}</b>${bar(d.p*2)}<div style="text-align:right"><b>${pct(d.p)}</b><div class="xs mut">${d.o.hits}/${d.o.darts}</div></div></div>`).join('')+`<div class="hint">Balk vol = 50% raak.</div></div>`}
+  const sc=Object.entries(st.scoring);
+  if(sc.length)h+=`<h2>Scoring</h2><div class="card list">`+sc.map(([t,o])=>`<div class="it"><div class="grow b">${+t===25?'Bull':'Op de '+t}</div><div class="sm">Triple ${pct(o.darts?o.tr/o.darts*100:null)} · Segment ${pct(o.darts?(o.tr+o.si)/o.darts*100:null)}</div></div>`).join('')+`</div>`;
+  const fin=Object.entries(st.fin);
+  if(fin.length)h+=`<h2>Finishtraining</h2><div class="card list">`+fin.map(([k,o])=>`<div class="it"><div class="grow b">Finish ${esc(k)}</div><div class="sm">${o.ok}/${o.att} · ${pct(o.att?o.ok/o.att*100:null)}</div></div>`).join('')+`</div>`;
+  const cu=Object.values(st.custom);
+  if(cu.length)h+=`<h2>Overige oefeningen</h2><div class="card list">`+cu.map(o=>{const best=o.hb?Math.max(...o.scores):Math.min(...o.scores);return `<div class="it"><div class="grow b">${esc(o.name)}</div><div class="sm">Beste ${fmt(best,0)} · Laatste ${fmt(o.scores[o.scores.length-1],0)} ${esc(o.unit)}</div></div>`}).join('')+`</div>`;
+  const rs=S.results.filter(r=>r.playerId===pid).sort(byNewest).slice(0,25);
+  h+=`<h2>Laatste trainingen</h2>`+historyList(rs,r=>r.playerId===me()?.id||S.captain);
+  return h;
+}
+
+const METRICS=[['avg','3-dart gem.',s=>s.avg,v=>fmt(v)],['f9','First 9',s=>s.f9,v=>fmt(v)],['co','Checkout %',s=>s.coPct,v=>pct(v)],['dbl','Dubbel %',s=>s.dblPct,v=>pct(v)],['mpr','Tactics MPR',s=>s.mpr,v=>fmt(v,2)],['t180','180s',s=>s.t180||null,v=>v==null?'0':String(v)],['tr','Trainingen 4 wk',(s,p)=>trainings4w(p.id),v=>String(v??0)],['mw','Partijen gewonnen',(s,p)=>matchStats(p.id,'competitie').won,v=>String(v??0)],['mavg','Wedstrijd gem.',(s,p)=>matchStats(p.id,'competitie').avg,v=>fmt(v)],['tw','Trainingsavond winst',(s,p)=>matchStats(p.id,'training').won,v=>String(v??0)]];
+function viewTeam(){
+  const pl=playersList();if(!pl.length)return `<div class="empty">Nog geen spelers.</div>`;
+  const wk=weekInfo(0).key;
+  const all=pl.map(p=>({p,s:statsFor(p.id,'all')}));
+  let legs=0,avgS=0,dad=0,co=0,t180=0,tot=0,dn=0;
+  all.forEach(({p,s})=>{legs+=s.legs;avgS+=s.avgSum;dad+=s.dad;co+=s.co;t180+=s.t180;const pp=planProgress(p.id,wk);tot+=pp.tot;dn+=pp.dn});
+  let h=seasonHtml()+`<h2>Team</h2><div class="tiles t4">${tile(fmt(legs?avgS/legs:null),'Team gem.')}${tile(pct(dad?co/dad*100:null),'Team checkout')}${tile(t180,'180s totaal')}${tile(tot?Math.round(dn/tot*100)+'%':'—','Weekplan klaar')}</div>`;
+  const m=METRICS.find(x=>x[0]===S.rankSort)||METRICS[0];
+  const rows=all.map(o=>({...o,v:m[2](o.s,o.p)})).sort((a,b)=>(b.v??-1)-(a.v??-1));
+  h+=`<h2>Ranglijst</h2><div class="chips">${METRICS.map(x=>`<button class="chip ${x[0]===m[0]?'on':''}" data-act="rank" data-k="${x[0]}">${x[1]}</button>`).join('')}</div>`;
+  h+=`<div class="card"><table class="rank">${rows.map((r,i)=>`<tr><td style="width:38px"><span class="pos ${r.v!=null&&i<3?'p'+(i+1):''}">${i+1}</span></td><td class="b">${esc(r.p.name)}${r.p.id===me()?.id?' <span class="badge">jij</span>':''}</td><td class="n">${m[3](r.v)}</td></tr>`).join('')}</table></div>`;
+  h+=`<h2>Deze week getraind</h2><div class="card list">${pl.map(p=>{const pp=planProgress(p.id,wk);return `<div class="it"><div style="width:110px" class="b">${esc(p.name)}</div><div class="grow">${bar(pp.tot?pp.dn/pp.tot*100:0)}</div><div class="sm" style="width:44px;text-align:right">${pp.tot?pp.dn+'/'+pp.tot:'—'}</div></div>`}).join('')}</div>`;
+  return h;
+}
+
+/* ---------- captain ---------- */
+function viewCaptain(){
+  const tabs=[['overzicht','Overzicht'],['plannen','Plannen'],['avonden','Avonden'],['oefeningen','Oefeningen'],['spelers','Spelers']];
+  let h=`<div class="seg">${tabs.map(t=>`<button class="${S.capTab===t[0]?'on':''}" data-act="capTab" data-t="${t[0]}">${t[1]}</button>`).join('')}</div>`;
+  if(S.capTab==='overzicht')h+=capOverzicht();
+  else if(S.capTab==='plannen')h+=capPlannen();
+  else if(S.capTab==='avonden')h+=capAvonden();
+  else if(S.capTab==='oefeningen')h+=capOefeningen();
+  else h+=capSpelers();
+  return h;
+}
+function capOverzicht(){
+  const pl=playersList();if(!pl.length)return `<div class="empty">Voeg eerst spelers toe.<br><br><button class="btn" data-act="capTab" data-t="spelers">Naar spelers</button></div>`;
+  const wi=weekInfo(S.weekOff);let h=weekbar()+metingCard()+`<h2>Spelers</h2>`;
+  h+=pl.map(p=>{const pp=planProgress(p.id,wi.key),st=statsFor(p.id,'all'),wd=weakestDoubles(st,2);const last=S.results.filter(r=>r.playerId===p.id).sort(byNewest)[0];
+    return `<div class="card"><div class="row between"><div class="ttl">${esc(p.name)}${p.pinHash?'':' <span class="badge">geen pincode</span>'}</div><div class="b">${pp.tot?pp.dn+'/'+pp.tot:'<span class="mut sm">geen plan</span>'}</div></div>
+    ${pp.tot?`<div style="margin:8px 0">${bar(pp.dn/pp.tot*100)}</div>`:''}
+    <div class="sm mut" style="margin-top:6px">Gem. <b style="color:var(--txt)">${fmt(st.avg)}</b> · F9 <b style="color:var(--txt)">${fmt(st.f9)}</b> · CO <b style="color:var(--txt)">${pct(st.coPct)}</b>${wd.length?` · Zwak: <b style="color:var(--red)">${wd.map(d=>dname(d.t)+' '+fmt(d.p,0)+'%').join(', ')}</b>`:''}</div>
+    <div class="xs mut" style="margin-top:4px">Laatste training: ${last?fdate(last.date)+' — '+esc(last.exName):'nog nooit'}${(()=>{const ex=(planOf(p.id,wi.key)?.items||[]).filter(i=>i.extra);return ex.length?` · <span style="color:var(--gold)">+${ex.length} eigen extra${ex.length>1?"'s":''}</span>`:''})()}</div>
+    <div class="row" style="margin-top:10px;gap:8px"><button class="btn sm ghost" data-act="planFor" data-id="${esc(p.id)}">Weekplan</button><button class="btn sm ghost" data-act="statsFor" data-id="${esc(p.id)}">Statistieken</button></div></div>`}).join('');
+  // double matrix
+  const per=pl.map(p=>({p,d:statsFor(p.id,'all').dbl}));
+  const cols=TARGETS.filter(t=>per.some(x=>x.d[t]&&x.d[t].darts));
+  h+=`<h2>Dubbelmatrix <small>raak % per dubbel</small></h2>`;
+  if(!cols.length)return h+`<div class="empty">Nog geen dubbeltrainingen ingevuld.</div>`;
+  const best={};cols.forEach(t=>{let b=-1,who=null;per.forEach(x=>{const o=x.d[t];if(o&&o.darts>=9){const v=o.hits/o.darts;if(v>b){b=v;who=x.p.id}}});best[t]=who});
+  h+=`<div class="card"><div class="mx"><table class="matrix"><tr><th></th>${cols.map(t=>`<th>${dname(t)}</th>`).join('')}</tr>${per.map(x=>`<tr><th class="pn">${esc(x.p.name)}</th>${cols.map(t=>{const o=x.d[t];if(!o||!o.darts)return `<td class="mut">·</td>`;const v=o.hits/o.darts*100;const a=Math.min(1,v/50);return `<td class="${best[t]===x.p.id?'top':''}" style="background:rgba(47,179,107,${(0.08+a*0.62).toFixed(2)})" title="${o.hits}/${o.darts}">${fmt(v,0)}</td>`}).join('')}</tr>`).join('')}</table></div><div class="hint">Goud omrand = beste van het team op die dubbel (min. 9 pijlen).</div></div>`;
+  return h;
+}
+function capPlannen(){
+  const pl=playersList();if(!pl.length)return `<div class="empty">Voeg eerst spelers toe.</div>`;
+  if(!S.planPlayer||!S.players[S.planPlayer]||S.players[S.planPlayer].archived)S.planPlayer=pl[0].id;
+  const p=S.players[S.planPlayer],wi=weekInfo(S.weekOff),plan=planOf(p.id,wi.key),items=plan?.items||[];
+  let h=weekbar()+`<div class="chips">${pl.map(x=>`<button class="chip ${x.id===p.id?'on':''}" data-act="planP" data-id="${esc(x.id)}">${esc(x.name)}</button>`).join('')}</div>`;
+  const st=statsFor(p.id,'4w'),wd=weakestDoubles(statsFor(p.id,'all'),3);
+  h+=`<div class="card sm"><div class="lbl" style="color:var(--mut)">Laatste 4 weken · ${esc(p.name)}</div>Gem. <b>${fmt(st.avg)}</b> · F9 <b>${fmt(st.f9)}</b> · CO <b>${pct(st.coPct)}</b> · Dubbel <b>${pct(st.dblPct)}</b> · MPR <b>${fmt(st.mpr,2)}</b>${wd.length?`<div style="margin-top:4px">Zwakste dubbels: <b style="color:var(--red)">${wd.map(d=>dname(d.t)+' ('+fmt(d.p,0)+'%)').join(', ')}</b></div>`:''}</div>`;
+  if(plan?.note)h+=`<div class="card capnote"><div class="lbl">Notitie voor ${esc(p.name)}</div>${esc(plan.note)}</div>`;
+  if(!items.length)h+=`<div class="empty">Nog geen oefeningen in dit weekplan.</div>`;
+  else h+=`<div class="card list">${items.map(it=>{const ex=S.exercises[it.exerciseId];const d=doneCount(p.id,wi.key,it);return `<div class="it"><div class="grow"><div class="b">${esc(ex?.name||'(verwijderde oefening)')} <span class="mut">× ${it.times||1}</span>${it.extra?' <span class="badge">eigen keuze</span>':''}${it.source==='suggest'?' <span class="badge">voorstel</span>':''}${it.meting?' <span class="badge">'+esc(S.metingen[it.meting]?.name||'meting')+'</span>':''}</div><div class="sm mut">${ex?esc(cfgSummary(ex.kind,itemCfg(it))):''}</div>${it.note?`<div class="xs" style="color:var(--gold)">${esc(it.note)}</div>`:''}<div class="xs mut">${d} keer gedaan</div></div><button class="icon" data-act="delItem" data-id="${esc(it.id)}" aria-label="Verwijderen">✕</button></div>`}).join('')}</div>`;
+  h+=`<div class="row" style="gap:8px;margin-top:6px"><button class="btn grow" data-act="addItem">+ Oefening</button><button class="btn ghost" data-act="suggest">✨ Voorstel</button><button class="btn ghost" data-act="planNote">Notitie</button></div>`;
+  const prev=planOf(p.id,weekInfo(S.weekOff-1).key);
+  if(!items.length&&prev?.items?.length)h+=`<button class="btn ghost wide" style="margin-top:8px" data-act="copyPrev">Kopieer plan van vorige week (${prev.items.length})</button>`;
+  return h;
+}
+function capOefeningen(){
+  const ex=exList();
+  let h=`<button class="btn wide" data-act="editEx" style="margin-bottom:12px">+ Nieuwe oefening</button>`;
+  if(!ex.length)return h+`<div class="empty">Nog geen oefeningen.</div>`;
+  return h+ex.map(e=>`<div class="card"><div class="row between"><div class="grow"><span class="badge">${KINDS[e.kind]||e.kind}</span><div class="ttl" style="margin-top:6px">${esc(e.name)}</div></div><button class="btn sm ghost" data-act="editEx" data-id="${esc(e.id)}">Bewerk</button></div><div class="desc">${esc(cfgSummary(e.kind,e.config))}</div>${e.desc?`<div class="desc">${esc(e.desc)}</div>`:''}</div>`).join('');
+}
+function capSpelers(){
+  const pl=playersList();
+  let h=`<button class="btn wide" data-act="editPlayer" style="margin-bottom:12px">+ Speler toevoegen</button>`;
+  h+=pl.length?`<div class="card list">${pl.map(p=>`<div class="it"><div class="grow"><div class="b">${esc(p.name)}${p.id===me()?.id?' <span class="badge g">jij</span>':''}</div><div class="xs mut">${p.pinHash?'🔒 Pincode ingesteld':'⚠️ Nog geen pincode'}${p.captain?' · captain':''}</div></div><button class="btn sm ghost" data-act="editPlayer" data-id="${esc(p.id)}">Bewerk</button></div>`).join('')}</div>`:`<div class="empty">Nog geen spelers.</div>`;
+  h+=`<div class="card sm" style="margin-top:14px"><div class="lbl">Teamgenoten uitnodigen</div>1. Voeg hier alle spelers toe en geef ieder een <b>pincode</b>.<br>2. Stuur iedereen de link van de site + zijn pincode (bijv. in de groepsapp).<br>3. Tip: op de iPhone via Delen → <b>Zet op beginscherm</b>, dan werkt het als een app.</div>`;
+  return h;
+}
+
+/* ---------- main render ---------- */
+const ICONS={
+  week:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M8 2v4M16 2v4M8 14l2.5 2.5L16 12"/></svg>',
+  stats:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
+  team:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3"/></svg>',
+  cap:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg>'
+};
+function renderNav(){
+  const t=[['week','Mijn week'],['stats','Statistieken'],['team','Team']];if(S.captain)t.push(['cap','Captain']);
+  $('#nav').innerHTML=t.map(x=>`<button class="${S.tab===x[0]?'on':''}" data-act="tab" data-t="${x[0]}">${ICONS[x[0]]}${x[1]}</button>`).join('');
+}
+function render(){
+  const m=$('#main');
+  if(S.fatal){m.innerHTML=`<div class="empty">${S.fatal}</div>`;$('#nav').innerHTML='';return}
+  const ready=S.boot&&Object.values(S.ready).every(Boolean);
+  if(!ready){m.innerHTML=`<div class="loading"><div class="spin"></div>${S.loadNote?esc(S.loadNote):'Laden…'}</div>`;return}
+  const mp=me();
+  S.captain=!!(mp&&mp.captain);
+  $('#hdrsub').textContent=S.captain?'Captain-modus':(mp?mp.name:'Training · Statistieken · Team');
+  let h='';
+  if(S.loadNote)h+=`<div class="note">${esc(S.loadNote)}</div>`;
+  if(S.tab==='cap'&&!S.captain)S.tab='week';
+  if(S.tab==='week')h+=mp?viewWeek(mp):viewClaim();
+  else if(S.tab==='stats')h+=viewStats(mp);
+  else if(S.tab==='team')h+=viewTeam();
+  else h+=viewCaptain();
+  m.innerHTML=h;renderNav();
+}
+
+/* ---------- modal ---------- */
+let MODAL=null;
+function openModal(html,onSubmit,onChange){
+  $('#sheet').innerHTML=`<form id="mform" novalidate>${html}<div class="err" id="merr"></div></form>`;
+  $('#modal').classList.add('open');MODAL={onSubmit,onChange};
+  const f=$('#mform');
+  f.addEventListener('submit',async e=>{e.preventDefault();const btn=f.querySelector('[type=submit]');if(btn)btn.disabled=true;const err=await onSubmit(new FormData(f),f);if(btn)btn.disabled=false;if(err){$('#merr').textContent=err}else closeModal()});
+  if(onChange)f.addEventListener('change',e=>onChange(e,f));
+}
+function closeModal(){$('#modal').classList.remove('open');$('#sheet').innerHTML='';MODAL=null}
+$('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal()});
+const acts=(ok='Opslaan',extra='')=>`<div class="acts">${extra}<button type="button" class="btn ghost" data-act="close">Annuleren</button><button type="submit" class="btn">${ok}</button></div>`;
+const fld=(label,inner,hint='')=>`<div class="fld"><label>${label}</label>${inner}${hint?`<div class="hint">${hint}</div>`:''}</div>`;
+const inp=(name,val='',attrs='')=>`<input name="${name}" value="${esc(val??'')}" ${attrs}>`;
+const ninp=(name,val='',attrs='')=>inp(name,val,`inputmode="decimal" autocomplete="off" ${attrs}`);
+function openConfirm(text,yes,okLabel='Verwijderen'){openModal(`<h3>Zeker weten?</h3><p class="mut">${text}</p>${acts(okLabel)}`,async()=>{const ok=await yes();return ok===false?'Dat lukte niet.':null})}
+function targetSel(name,sel){return `<div class="tsel">${TARGETS.map(t=>`<label><input type="checkbox" name="${name}" value="${t}" ${sel.includes(t)?'checked':''}><span>${dname(t)}</span></label>`).join('')}</div>`}
+
+/* result entry */
+function resultFields(kind,c){
+  c=c||{};
+  if(kind==='doubles'){const d=c.darts||30;return `<div class="hint">Tel per dubbel hoeveel van de ${d} pijlen raak waren.</div><div class="grid3">${(c.targets||[]).map(t=>fld(dname(t)+' raak',ninp('h_'+t,'',`inputmode="numeric" placeholder="0–${d}"`))).join('')}</div>`}
+  if(kind==='x01')return `<div class="hint">Neem over uit je dart-app (bijv. DartCounter).</div><div class="grid2">${fld('Aantal legs',ninp('legs','',`inputmode="numeric"`))}${fld('3-dart gemiddelde',ninp('avg'))}${fld('First 9 gemiddelde',ninp('first9'))}${fld('Pijlen op dubbel',ninp('dad','',`inputmode="numeric"`))}${fld('Uitgegooid (checkouts)',ninp('co','',`inputmode="numeric"`))}${fld('Hoogste finish',ninp('hf','',`inputmode="numeric"`))}</div><div class="grid3">${fld('100+',ninp('t100','',`inputmode="numeric"`))}${fld('140+',ninp('t140','',`inputmode="numeric"`))}${fld('180',ninp('t180','',`inputmode="numeric"`))}</div>${fld('Beste leg (aantal pijlen)',ninp('best','',`inputmode="numeric"`))}`;
+  if(kind==='scoring'){const d=c.darts||99;return `<div class="hint">${d} pijlen op ${+c.target===25?'de bull':'de '+c.target}.</div><div class="grid2">${fld(+c.target===25?'Bull (50)':'Triples',ninp('trebles','',`inputmode="numeric"`))}${fld(+c.target===25?'Outer bull (25)':'Enkels',ninp('singles','',`inputmode="numeric"`))}</div>`}
+  if(kind==='tactics')return `<div class="grid2">${fld('Aantal beurten',ninp('rounds','',`inputmode="numeric"`))}${fld('MPR (marks per ronde)',ninp('mpr'))}</div>`;
+  if(kind==='checkout')return fld(`Geslaagd (van ${c.attempts||10} pogingen)`,ninp('success','',`inputmode="numeric"`));
+  if(kind==='custom')return fld('Score'+(c.unit?' ('+esc(c.unit)+')':''),ninp('score'));
+  return'';
+}
+function readResult(kind,c,fd){
+  const g=k=>num(fd.get(k));const int=k=>{const v=g(k);return v==null?null:Math.round(v)};
+  if(kind==='doubles'){const d=c.darts||30,hits={};for(const t of c.targets||[]){const v=int('h_'+t);if(v==null)return'Vul voor elke dubbel het aantal raak in.';if(v<0||v>d)return `${dname(t)}: tussen 0 en ${d}.`;hits[t]=v}return{hits}}
+  if(kind==='x01'){const v={legs:int('legs'),avg:g('avg'),first9:g('first9'),dad:int('dad'),co:int('co'),hf:int('hf'),t100:int('t100'),t140:int('t140'),t180:int('t180'),best:int('best')};
+    if(!v.legs||v.legs<1)return'Vul het aantal legs in.';if(v.avg==null)return'Vul je 3-dart gemiddelde in.';if(v.avg<0||v.avg>180)return'Gemiddelde moet tussen 0 en 180 liggen.';
+    if((v.dad==null)!==(v.co==null))return'Vul zowel pijlen op dubbel als checkouts in (of allebei leeg).';if(v.dad!=null&&v.co>v.dad)return'Meer checkouts dan pijlen op dubbel kan niet.';
+    if(v.hf!=null&&(v.hf<2||v.hf>170))return'Hoogste finish moet tussen 2 en 170 liggen.';return v}
+  if(kind==='scoring'){const d=c.darts||99,t=int('trebles'),s=int('singles');if(t==null||s==null)return'Vul beide velden in.';if(t<0||s<0||t+s>d)return `Samen maximaal ${d}.`;return{trebles:t,singles:s}}
+  if(kind==='tactics'){const r=int('rounds'),m=g('mpr');if(!r||m==null)return'Vul beurten en MPR in.';if(m<0||m>9)return'MPR ligt tussen 0 en 9.';return{rounds:r,mpr:m}}
+  if(kind==='checkout'){const s=int('success'),a=c.attempts||10;if(s==null)return'Vul het aantal in.';if(s<0||s>a)return `Tussen 0 en ${a}.`;return{success:s}}
+  if(kind==='custom'){const s=g('score');if(s==null)return'Vul je score in.';return{score:s}}
+  return'Onbekend type.';
+}
+function openResult(itemId){
+  const p=me();if(!p){toast('Kies eerst wie je bent.');return}
+  const wi=weekInfo(S.weekOff);
+  let item=null,ex=null,cfg={};
+  if(itemId){const plan=planOf(p.id,wi.key);item=(plan?.items||[]).find(i=>i.id===itemId);if(!item)return;ex=S.exercises[item.exerciseId];cfg=itemCfg(item)}
+  const exs=exList();if(!ex&&!exs.length){toast('Er zijn nog geen oefeningen.');return}
+  const cur={ex:ex||exs[0],cfg:ex?cfg:Object.assign({},exs[0].config||{})};
+  const html=`<h3>${item?esc(ex.name):'Losse training'}</h3><div class="sub">${item?esc(cfgSummary(ex.kind,cfg)):'Kies de oefening die je hebt gedaan.'}</div>
+   ${item?'':fld('Oefening',`<select name="ex">${exs.map(e=>`<option value="${esc(e.id)}">${esc(e.name)}</option>`).join('')}</select>`)}
+   <div id="rf">${resultFields(cur.ex.kind,cur.cfg)}</div>
+   <div class="grid2">${fld('Datum',`<input type="date" name="date" value="${today()}">`)}<div></div></div>
+   ${fld('Opmerking (optioneel)',`<input name="note" maxlength="200" placeholder="Hoe ging het?">`)}${acts()}`;
+  openModal(html,async fd=>{
+    const vals=readResult(cur.ex.kind,cur.cfg,fd);if(typeof vals==='string')return vals;
+    const date=fd.get('date')||today();
+    const doc={playerId:p.id,exerciseId:cur.ex.id,exName:cur.ex.name,kind:cur.ex.kind,config:cur.cfg,values:vals,date,
+      week:item?wi.key:isoWeek(new Date(date+'T12:00')),planWeek:item?wi.key:null,planItemId:item?item.id:null,meting:item&&item.meting?item.meting:null,
+      note:String(fd.get('note')||'').trim().slice(0,200),by:me()?.id||null,createdAt:new Date().toISOString()};
+    const ok=await save(()=>S.db.collection('results').doc(uid('r-')).set(doc));
+    if(!ok)return'Opslaan mislukt.';toast('Opgeslagen 🎯');return null;
+  },(e)=>{if(e.target.name==='ex'){const x=S.exercises[e.target.value];if(x){cur.ex=x;cur.cfg=Object.assign({},x.config||{});$('#rf').innerHTML=resultFields(x.kind,cur.cfg)}}});
+}
+
+/* exercise editor */
+function cfgFields(kind,c){
+  c=c||{};
+  if(kind==='doubles')return fld('Dubbels',targetSel('t',(c.targets||[20,16,8]).map(Number)),'Standaard-dubbels; per speler kun je ze in het weekplan aanpassen.')+fld('Pijlen per dubbel',ninp('darts',c.darts||30,'inputmode="numeric"'));
+  if(kind==='scoring')return `<div class="grid2">${fld('Doel',`<select name="target">${TARGETS.map(t=>`<option value="${t}" ${+c.target===t?'selected':''}>${tname(t)}</option>`).join('')}</select>`)}${fld('Aantal pijlen',ninp('darts',c.darts||99,'inputmode="numeric"'))}</div>`;
+  if(kind==='checkout')return `<div class="grid3">${fld('Finish',ninp('start',c.start||121,'inputmode="numeric"'))}${fld('Pogingen',ninp('attempts',c.attempts||10,'inputmode="numeric"'))}${fld('Pijlen/poging',ninp('dartsPer',c.dartsPer||9,'inputmode="numeric"'))}</div>`;
+  if(kind==='custom')return fld('Eenheid',inp('unit',c.unit||'punten'))+`<div class="fld"><label style="display:flex;gap:8px;align-items:center;color:var(--txt)"><input type="checkbox" name="hb" style="width:auto" ${c.higherBetter===false?'':'checked'}> Hoger is beter</label></div>`;
+  return `<div class="hint">${esc(cfgSummary(kind,c))}</div>`;
+}
+function readCfg(kind,fd){
+  const n=k=>Math.round(num(fd.get(k))||0);
+  if(kind==='doubles'){const t=fd.getAll('t').map(Number);if(!t.length)return'Kies minimaal één dubbel.';const d=n('darts');if(d<1||d>300)return'Pijlen per dubbel: 1–300.';return{targets:t,darts:d}}
+  if(kind==='scoring'){const d=n('darts');if(d<3)return'Minimaal 3 pijlen.';return{target:n('target')||20,darts:d}}
+  if(kind==='checkout'){const s=n('start');if(s<2||s>170)return'Finish tussen 2 en 170.';return{start:s,attempts:Math.max(1,n('attempts')),dartsPer:Math.max(1,n('dartsPer'))}}
+  if(kind==='custom')return{unit:String(fd.get('unit')||'').trim().slice(0,30),higherBetter:fd.get('hb')==='on'};
+  return{};
+}
+function openExercise(id){
+  const e=id?S.exercises[id]:null;let kind=e?.kind||'doubles';
+  const html=`<h3>${e?'Oefening bewerken':'Nieuwe oefening'}</h3>${fld('Naam',inp('name',e?.name||'','maxlength="60" placeholder="bijv. Dubbels 3×10"'))}
+  ${fld('Type',`<select name="kind" ${e?'disabled':''}>${Object.entries(KINDS).map(([k,l])=>`<option value="${k}" ${k===kind?'selected':''}>${l}</option>`).join('')}</select>`,e?'Het type ligt vast zodra er een oefening is.':'')}
+  <div id="cf">${cfgFields(kind,e?.config)}</div>${fld('Uitleg voor spelers',`<textarea name="desc" maxlength="400" placeholder="Wat moeten ze precies doen?">${esc(e?.desc||'')}</textarea>`)}
+  ${acts('Opslaan',e?'<button type="button" class="btn red" data-act="archEx" data-id="'+esc(e.id)+'">Verwijder</button>':'')}`;
+  openModal(html,async fd=>{
+    const name=String(fd.get('name')||'').trim();if(!name)return'Geef de oefening een naam.';
+    const cfg=readCfg(kind,fd);if(typeof cfg==='string')return cfg;
+    const eid=e?.id||uid('ex-');
+    const ok=await save(()=>S.db.doc('exercises/'+eid).set({name,kind,desc:String(fd.get('desc')||'').trim(),config:cfg,archived:false,createdAt:e?.createdAt||new Date().toISOString()}));
+    return ok?null:'Opslaan mislukt.';
+  },ev=>{if(ev.target.name==='kind'){kind=ev.target.value;$('#cf').innerHTML=cfgFields(kind,{})}});
+}
+
+/* plan item editor */
+function openPlanItem(pid,isExtra){
+  const p=S.players[pid||S.planPlayer],wk=weekInfo(S.weekOff).key,exs=exList();
+  if(!p)return;
+  if(!exs.length){toast(S.captain?'Maak eerst een oefening aan.':'Er zijn nog geen oefeningen.');if(S.captain){S.capTab='oefeningen';render()}return}
+  let ex=exs[0];
+  const extra=x=>x.kind==='doubles'?fld(isExtra?'Welke dubbels?':'Dubbels voor '+esc(p.name),targetSel('t',(x.config?.targets||[]).map(Number)),isExtra?'Kies de dubbels die je wilt oefenen.':'Kies de dubbels waar deze speler aan moet werken.'):'';
+  const html=`<h3>${isExtra?'Eigen oefening':'Oefening voor '+esc(p.name)}</h3><div class="sub">${weekInfo(S.weekOff).label}${isExtra?' · telt niet mee voor het weekplan van de captain':''}</div>
+   ${fld('Oefening',`<select name="ex">${exs.map(e=>`<option value="${esc(e.id)}">${esc(e.name)} · ${KINDS[e.kind]}</option>`).join('')}</select>`)}
+   <div id="px">${extra(ex)}</div>${fld('Hoe vaak deze week',ninp('times',isExtra?1:3,'inputmode="numeric"'))}${fld(isExtra?'Waarom? (optioneel)':'Tip / opmerking (optioneel)',inp('note','',`maxlength="160" placeholder="${isExtra?'bijv. D16 voelt nog onzeker':'bijv. focus op rustig ritme'}"`))}${acts('Toevoegen')}`;
+  openModal(html,async fd=>{
+    const times=Math.round(num(fd.get('times'))||0);if(times<1||times>14)return'Aantal keer: 1–14.';
+    const item={id:uid('i'),exerciseId:ex.id,times,note:String(fd.get('note')||'').trim()};
+    if(isExtra){item.extra=true;item.by=p.id}
+    if(ex.kind==='doubles'){const t=fd.getAll('t').map(Number);if(!t.length)return'Kies minimaal één dubbel.';item.config={targets:t}}
+    const cur=planOf(p.id,wk);
+    const ok=await save(()=>S.db.doc('plans/'+p.id+'_'+wk).set({playerId:p.id,week:wk,note:cur?.note||'',items:[...(cur?.items||[]),item]}));
+    return ok?null:'Opslaan mislukt.';
+  },e=>{if(e.target.name==='ex'){ex=S.exercises[e.target.value]||ex;$('#px').innerHTML=extra(ex)}});
+}
+function openPlanNote(){
+  const p=S.players[S.planPlayer],wk=weekInfo(S.weekOff).key,cur=planOf(p.id,wk);
+  openModal(`<h3>Notitie voor ${esc(p.name)}</h3>${fld('Bericht bij het weekplan',`<textarea name="note" maxlength="400" placeholder="bijv. Deze week vooral D16 – daar liepen we zaterdag op stuk.">${esc(cur?.note||'')}</textarea>`)}${acts()}`,async fd=>{
+    const ok=await save(()=>S.db.doc('plans/'+p.id+'_'+wk).set({playerId:p.id,week:wk,items:cur?.items||[],note:String(fd.get('note')||'').trim()}));return ok?null:'Opslaan mislukt.'});
+}
+function openPlayer(id){
+  const p=id?S.players[id]:null;
+  const extra=p?`<button type="button" class="btn red" data-act="archPlayer" data-id="${esc(p.id)}">Verwijder</button>`:'';
+  openModal(`<h3>${p?'Speler bewerken':'Nieuwe speler'}</h3>${fld('Naam',inp('name',p?.name||'','maxlength="40" placeholder="Naam van de speler"'))}
+   ${fld(p?.pinHash?'Nieuwe pincode (leeg = ongewijzigd)':'Pincode',`<input name="pin" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="bijv. 4 cijfers">`,p?.pinHash?'Er is al een pincode ingesteld. De oude kan niemand terugzien; vul een nieuwe in om hem te vervangen.':'Geef deze code aan de speler. Hij logt ermee in op elk apparaat.')}
+   <div class="fld"><label style="display:flex;gap:8px;align-items:center;color:var(--txt)"><input type="checkbox" name="cap" style="width:auto" ${p?.captain?'checked':''}> Captain (mag plannen, oefeningen en avonden beheren)</label></div>
+   ${acts('Opslaan',extra)}`,async fd=>{
+    const name=String(fd.get('name')||'').trim();if(!name)return'Vul een naam in.';
+    const pin=String(fd.get('pin')||'').trim();
+    if(pin&&!/^\d{4,8}$/.test(pin))return'Pincode: 4 tot 8 cijfers.';
+    if(!p&&!pin)return'Geef de speler een pincode.';
+    const pid=p?.id||uid('p-');
+    const data={name,captain:fd.get('cap')==='on'};
+    if(pin)data.pinHash=await pinHash(pid,pin);
+    if(p){if(p.id===me()?.id&&p.captain&&!data.captain)return'Je kunt jezelf geen captain-rechten afnemen.';const ok=await save(()=>S.db.doc('players/'+p.id).update(data));return ok?null:'Opslaan mislukt.'}
+    const ok=await save(()=>S.db.doc('players/'+pid).set({...data,uid:null,archived:false,createdAt:new Date().toISOString()}));if(ok)toast(name+' toegevoegd. Pincode: '+pin);return ok?null:'Opslaan mislukt.';
+  });
+}
+
+/* ---------- fase 2: teamavonden ---------- */
+const SLOTS=[['S1','single','Single 1'],['S2','single','Single 2'],['S3','single','Single 3'],['S4','single','Single 4'],['K1','koppel','Koppel 1'],['K2','koppel','Koppel 2'],['T1','tactics','Tactics 1'],['T2','tactics','Tactics 2'],['TG','team','Teamgame']];
+const KLBL={single:'Singles',koppel:'Koppels',tactics:'Tactics',team:'Teamgame'};
+const nPl=k=>k==='koppel'?2:k==='team'?0:1;
+const avondList=()=>Object.values(S.avonden).sort((a,b)=>(b.date+(b.createdAt||'')).localeCompare(a.date+(a.createdAt||'')));
+const pname=id=>S.players[id]?.name||'?';
+function avScore(a){let w=0,l=0;(a.partijen||[]).forEach(p=>{if(p.a.legs>p.b.legs)w++;else if(p.b.legs>p.a.legs)l++});return{w,l}}
+function avRes(a){const s=avScore(a);return s.w>s.l?'W':s.w<s.l?'V':'G'}
+function pjNames(av,pj,side){
+  const sd=pj[side];
+  if(side==='b'&&av.type!=='training')return esc(av.opponent||'Tegenstander');
+  const ids=(sd.players||[]).filter(Boolean);return ids.length?ids.map(id=>esc(pname(id))).join(' & '):'—';
+}
+function statLine(kind,s){
+  if(!s)return'';const out=[];
+  if(kind==='tactics'){if(s.mpr!=null)out.push('MPR '+fmt(s.mpr,2))}
+  else{if(s.avg!=null)out.push(fmt(s.avg)+' gem');if(s.f9!=null)out.push('F9 '+fmt(s.f9));if(s.dad)out.push('CO '+(s.co??0)+'/'+s.dad);if(s.t180)out.push(s.t180+'×180');if(s.hf)out.push('HF '+s.hf)}
+  return out.join(' · ');
+}
+function matchStats(pid,type){
+  const o={played:0,won:0,k:{single:{p:0,w:0},koppel:{p:0,w:0},tactics:{p:0,w:0},team:{p:0,w:0}},legs:0,avgSum:0,f9L:0,f9Sum:0,dad:0,co:0,t180:0,hf:null,mS:0,mN:0,nights:0};
+  Object.values(S.avonden).filter(a=>a.type===type).forEach(av=>{let inN=false;
+    (av.partijen||[]).forEach(pj=>{['a','b'].forEach(side=>{
+      if(side==='b'&&av.type!=='training')return;
+      const sd=pj[side],other=pj[side==='a'?'b':'a'],i=(sd.players||[]).indexOf(pid);if(i<0)return;inN=true;
+      const won=sd.legs>other.legs;o.played++;if(won)o.won++;o.k[pj.kind].p++;if(won)o.k[pj.kind].w++;
+      const s=(sd.stats||[])[i]||{},L=(+pj.a.legs||0)+(+pj.b.legs||0)||1;
+      if(s.avg!=null){o.legs+=L;o.avgSum+=s.avg*L}
+      if(s.f9!=null){o.f9L+=L;o.f9Sum+=s.f9*L}
+      if(s.dad){o.dad+=s.dad;o.co+=s.co||0}
+      o.t180+=+s.t180||0;if(s.hf)o.hf=Math.max(o.hf||0,s.hf);
+      if(s.mpr!=null){o.mS+=s.mpr;o.mN++}
+    })});if(inN)o.nights++});
+  o.avg=o.legs?o.avgSum/o.legs:null;o.f9=o.f9L?o.f9Sum/o.f9L:null;o.coPct=o.dad?o.co/o.dad*100:null;o.mpr=o.mN?o.mS/o.mN:null;o.winPct=o.played?o.won/o.played*100:null;
+  return o;
+}
+function matchHtml(pid){
+  const c=matchStats(pid,'competitie'),t=matchStats(pid,'training'),tr=statsFor(pid,'all',r=>true);
+  if(!c.played&&!t.played)return'';
+  let h=`<h2>Wedstrijden</h2>`;
+  if(c.played){
+    h+=`<div class="tiles t4">${tile(c.won+'–'+(c.played-c.won),'Partijen W–V')}${tile(c.k.single.p?Math.round(c.k.single.w/c.k.single.p*100)+'%':'—','Singles gewonnen')}${tile(fmt(c.avg),'Wedstrijd gem.')}${tile(pct(c.coPct),'Wedstrijd CO')}</div>`;
+    if(c.avg!=null&&tr.avg!=null)h+=`<div class="card sm" style="margin-top:8px">Wedstrijd tegenover training: gemiddelde ${fmt(c.avg)} vs ${fmt(tr.avg)} (${delta(tr.avg,c.avg)})${c.coPct!=null&&tr.coPct!=null?`, checkout ${pct(c.coPct)} vs ${pct(tr.coPct)} (${delta(tr.coPct,c.coPct,1,'%')})`:''}.</div>`;
+    h+=`<div class="card sm list">${['single','koppel','tactics','team'].filter(k=>c.k[k].p).map(k=>`<div class="it"><div class="grow b">${KLBL[k]}</div><div>${c.k[k].w}–${c.k[k].p-c.k[k].w}</div></div>`).join('')}</div>`;
+  }
+  if(t.played)h+=`<div class="card sm"><div class="lbl" style="color:var(--mut)">Trainingsavonden</div>Partijen ${t.won}–${t.played-t.won} · gem. ${fmt(t.avg)} · CO ${pct(t.coPct)}${t.mpr!=null?' · MPR '+fmt(t.mpr,2):''}</div>`;
+  return h;
+}
+function avondRow(av){
+  const s=avScore(av),r=avRes(av),col=av.type!=='competitie'?'var(--mut)':r==='W'?'var(--grn)':r==='V'?'var(--red)':'var(--gold)';
+  return `<div class="it" data-act="viewAvond" data-id="${esc(av.id)}" style="cursor:pointer"><div class="grow"><div class="b">${av.type==='competitie'?(av.home===false?'@ ':'vs ')+esc(av.opponent||'Tegenstander'):'Trainingsavond'}</div><div class="xs mut">${fdate(av.date)}${av.type==='competitie'?' · '+(av.home===false?'uit':'thuis'):''}</div></div><div class="ttl" style="color:${col}">${s.w}–${s.l}</div><div class="mut">›</div></div>`;
+}
+function seasonHtml(){
+  const comp=avondList().filter(a=>a.type==='competitie'),all=avondList();
+  if(!all.length)return'';
+  let w=0,g=0,v=0,pv=0,pt=0;comp.forEach(a=>{const r=avRes(a),s=avScore(a);if(r==='W')w++;else if(r==='V')v++;else g++;pv+=s.w;pt+=s.l});
+  let h=`<h2>Seizoen</h2>`;
+  if(comp.length)h+=`<div class="tiles t4">${tile(comp.length,'Gespeeld')}${tile(w+'–'+g+'–'+v,'W–G–V')}${tile(pv+'–'+pt,'Punten')}${tile(comp.length?Math.round(pv/(pv+pt||1)*100)+'%':'—','Partijen gewonnen')}</div>`;
+  h+=`<div class="card list" style="margin-top:8px">${all.slice(0,8).map(avondRow).join('')}</div>`;
+  return h;
+}
+function capAvonden(){
+  const pl=playersList();if(!pl.length)return `<div class="empty">Voeg eerst spelers toe.</div>`;
+  let h=`<div class="row" style="gap:8px;margin-bottom:12px"><button class="btn grow" data-act="newAvond" data-t="competitie">+ Competitieavond</button><button class="btn ghost grow" data-act="newAvond" data-t="training">+ Trainingsavond</button></div>`;
+  const all=avondList();
+  return h+(all.length?`<div class="card list">${all.map(avondRow).join('')}</div>`:`<div class="empty">Nog geen avonden ingevuld.</div>`);
+}
+function viewAvondModal(id){
+  const av=S.avonden[id];if(!av)return;const s=avScore(av),tr=av.type==='training';
+  const head=tr?'Trainingsavond':(av.home===false?'Uit bij ':'Thuis tegen ')+esc(av.opponent||'tegenstander');
+  let h=`<h3>${head}</h3><div class="sub">${fdate(av.date)}</div><div class="center" style="margin:14px 0"><div class="sub">${tr?'Team A – Team B':'Wij – Zij'}</div><div style="font-family:'Barlow Condensed';font-size:46px;font-weight:700">${s.w} – ${s.l}</div></div>`;
+  h+=`<div class="card list" style="padding:4px 12px">${(av.partijen||[]).map(pj=>{const aw=pj.a.legs>pj.b.legs;
+    const st=side=>(pj[side].stats||[]).map((x,i)=>{const l=statLine(pj.kind,x);return l?`<div class="xs mut">${esc(pname(pj[side].players[i]))}: ${l}</div>`:''}).join('');
+    return `<div class="it" style="display:block"><div class="row between"><span class="badge">${esc(pj.label)}</span><b>${pj.a.legs}–${pj.b.legs}</b></div><div class="sm" style="margin-top:5px"><span style="${aw?'color:var(--grn);font-weight:700':''}">${pjNames(av,pj,'a')}</span> <span class="mut">vs</span> <span style="${!aw?'color:var(--red);font-weight:700':''}">${pjNames(av,pj,'b')}</span></div>${st('a')}${tr?st('b'):''}</div>`}).join('')}</div>`;
+  if(av.note)h+=`<div class="card capnote sm">${esc(av.note)}</div>`;
+  h+=`<div class="acts">${S.captain?`<button type="button" class="btn red" data-act="delAvond" data-id="${esc(id)}">Verwijder</button><button type="button" class="btn ghost" data-act="editAvond" data-id="${esc(id)}">Bewerk</button>`:''}<button type="button" class="btn" data-act="close">Sluiten</button></div>`;
+  openModal(h,async()=>null);
+}
+function statFields(kind,pre,s){
+  s=s||{};const v=k=>s[k]??'';
+  if(kind==='tactics')return `<div class="grid3">${fld('MPR',ninp(pre+'_mpr',v('mpr')))}</div>`;
+  if(kind==='team')return'';
+  return `<div class="grid3">${fld('Gem.',ninp(pre+'_avg',v('avg')))}${fld('First 9',ninp(pre+'_f9',v('f9')))}${fld('180s',ninp(pre+'_t180',v('t180'),'inputmode="numeric"'))}${fld('Pijlen op dubbel',ninp(pre+'_dad',v('dad'),'inputmode="numeric"'))}${fld('Checkouts',ninp(pre+'_co',v('co'),'inputmode="numeric"'))}${fld('Hoogste finish',ninp(pre+'_hf',v('hf'),'inputmode="numeric"'))}</div>`;
+}
+function readStat(kind,pre,fd){
+  const g=k=>num(fd.get(pre+'_'+k)),gi=k=>{const x=g(k);return x==null?null:Math.round(x)};
+  if(kind==='tactics'){const m=g('mpr');if(m!=null&&(m<0||m>9))return'MPR ligt tussen 0 en 9.';return{mpr:m}}
+  if(kind==='team')return{};
+  const s={avg:g('avg'),f9:g('f9'),t180:gi('t180'),dad:gi('dad'),co:gi('co'),hf:gi('hf')};
+  if(s.avg!=null&&(s.avg<0||s.avg>180))return'Gemiddelde tussen 0 en 180.';
+  if(s.co!=null&&s.dad!=null&&s.co>s.dad)return'Meer checkouts dan pijlen op dubbel kan niet.';
+  if(s.hf!=null&&(s.hf<2||s.hf>170))return'Hoogste finish tussen 2 en 170.';
+  return s;
+}
+function openAvond(id,newType){
+  const av=id?S.avonden[id]:null,pl=playersList();let type=av?.type||newType||'competitie';
+  const opts=sel=>`<option value="">— kies —</option>`+pl.map(p=>`<option value="${esc(p.id)}" ${p.id===sel?'selected':''}>${esc(p.name)}</option>`).join('');
+  const legSel=(name,v)=>`<select name="${name}"><option value="" ${v==null?'selected':''}>–</option>${[0,1,2].map(n=>`<option value="${n}" ${v===n?'selected':''}>${n}</option>`).join('')}</select>`;
+  const side=(slot,kind,sd,s)=>{
+    if(kind==='team')return `<div class="tsel">${pl.map(p=>`<label><input type="checkbox" name="${slot}_${s}_tp" value="${esc(p.id)}" ${(sd?.players||[]).includes(p.id)?'checked':''}><span>${esc(p.name)}</span></label>`).join('')}</div>`;
+    let h='';for(let i=0;i<nPl(kind);i++)h+=fld(kind==='koppel'?'Speler '+(i+1):'Speler',`<select name="${slot}_${s}_p${i}">${opts(sd?.players?.[i])}</select>`)+statFields(kind,`${slot}_${s}_${i}`,sd?.stats?.[i]);return h;
+  };
+  const pjs=Object.fromEntries((av?.partijen||[]).map(p=>[p.slot,p]));
+  const blocks=SLOTS.map(([slot,kind,label])=>{const pj=pjs[slot];
+    return `<details class="pj" ${pj?'':''}><summary><span class="b">${label}</span><span class="sm mut" id="sum_${slot}">${pj?pj.a.legs+'–'+pj.b.legs:'nog leeg'}</span></summary>
+    <div class="lbl" style="color:var(--grn);margin-top:10px"><span class="oc">Wij</span><span class="ot">Team A</span></div>${side(slot,kind,pj?.a,'a')}
+    <div class="ot-b"><div class="lbl" style="color:var(--red);margin-top:14px">Team B</div>${side(slot,kind,pj?.b,'b')}</div>
+    <div class="grid2" style="margin-top:4px">${fld('Legs <span class="oc">wij</span><span class="ot">A</span>',legSel(slot+'_la',pj?pj.a.legs:null))}${fld('Legs <span class="oc">zij</span><span class="ot">B</span>',legSel(slot+'_lb',pj?pj.b.legs:null))}</div></details>`}).join('');
+  const html=`<h3>${av?'Avond bewerken':'Nieuwe avond'}</h3>
+   <div class="seg" style="margin:10px 0 0"><label style="flex:1"><input type="radio" name="type" value="competitie" ${type==='competitie'?'checked':''} hidden><span class="segb">Competitie</span></label><label style="flex:1"><input type="radio" name="type" value="training" ${type==='training'?'checked':''} hidden><span class="segb">Trainingsavond</span></label></div>
+   <div class="grid2">${fld('Datum',`<input type="date" name="date" value="${esc(av?.date||today())}">`)}<div class="oc-b">${fld('Thuis / uit',`<select name="home"><option value="1" ${av?.home!==false?'selected':''}>Thuis</option><option value="0" ${av?.home===false?'selected':''}>Uit</option></select>`)}</div></div>
+   <div class="oc-b">${fld('Tegenstander',inp('opponent',av?.opponent||'','maxlength="60" placeholder="Naam van het team"'))}</div>
+   <div class="hint">Best of 3 per partij. Statistieken zijn optioneel maar maken de analyse beter. Lege partijen worden overgeslagen.</div>
+   <div style="margin-top:10px">${blocks}</div>
+   ${fld('Notitie (optioneel)',inp('note',av?.note||'','maxlength="300"'))}${acts()}`;
+  openModal(html,async fd=>{
+    const t=fd.get('type')||'competitie',partijen=[];
+    for(const [slot,kind,label] of SLOTS){
+      const la=fd.get(slot+'_la'),lb=fd.get(slot+'_lb');
+      const rd=s=>{if(kind==='team')return{players:fd.getAll(`${slot}_${s}_tp`),stats:[]};const players=[],stats=[];for(let i=0;i<nPl(kind);i++){players.push(fd.get(`${slot}_${s}_p${i}`)||'');const st=readStat(kind,`${slot}_${s}_${i}`,fd);if(typeof st==='string')return label+': '+st;stats.push(st)}return{players,stats}};
+      const A=rd('a');if(typeof A==='string')return A;
+      const B=t==='training'?rd('b'):{players:[],stats:[]};if(typeof B==='string')return B;
+      const any=A.players.some(Boolean)||B.players.some(Boolean);
+      if(la===''&&lb===''&&!any)continue;
+      if(la===''||lb==='')return label+': vul de legs in.';
+      const a=+la,b=+lb;if(a===b||Math.max(a,b)!==2)return label+': best of 3, dus de winnaar heeft 2 legs.';
+      if(kind!=='team'){
+        if(A.players.filter(Boolean).length<nPl(kind))return label+': kies de speler'+(kind==='koppel'?'s':'')+(t==='training'?' van team A':'')+'.';
+        if(t==='training'&&B.players.filter(Boolean).length<nPl(kind))return label+': kies de speler'+(kind==='koppel'?'s':'')+' van team B.';
+        const ids=[...A.players,...B.players].filter(Boolean);if(new Set(ids).size!==ids.length)return label+': een speler staat er dubbel in.';
+      }
+      partijen.push({slot,kind,label,a:{...A,legs:a},b:{...B,legs:b}});
+    }
+    if(!partijen.length)return'Vul minimaal één partij in.';
+    const doc={type:t,date:fd.get('date')||today(),opponent:t==='competitie'?String(fd.get('opponent')||'').trim():'',home:t==='competitie'?fd.get('home')!=='0':null,note:String(fd.get('note')||'').trim(),partijen,createdAt:av?.createdAt||new Date().toISOString()};
+    const aid=av?.id||uid('av-');
+    const ok=await save(()=>S.db.doc('avonden/'+aid).set(doc));if(!ok)return'Opslaan mislukt.';
+    toast('Avond opgeslagen: '+avScore(doc).w+'–'+avScore(doc).l);return null;
+  },(e,f)=>{
+    if(e.target.name==='type'){f.classList.toggle('is-tr',e.target.value==='training')}
+    const m=/^(\w+?)_l[ab]$/.exec(e.target.name||'');if(m){const a=f.elements[m[1]+'_la'].value,b=f.elements[m[1]+'_lb'].value;const el=document.getElementById('sum_'+m[1]);if(el)el.textContent=(a===''&&b==='')?'nog leeg':(a||'–')+'–'+(b||'–')}
+  });
+  if(type==='training')$('#mform').classList.add('is-tr');
+}
+
+const DEFAULT_EXERCISES={
+  'ex-dubbels3x10':{name:'Dubbels 3×10',kind:'doubles',desc:'Gooi per dubbel 10 beurten van 3 pijlen (30 pijlen). Tel hoeveel pijlen raak waren.',config:{targets:[20,16,8],darts:30}},
+  'ex-501':{name:'501-sessie',kind:'x01',desc:'Speel minimaal 5 legs 501 (double out) in je eigen dart-app en neem de statistieken over.',config:{}},
+  'ex-t20':{name:'33 beurten op de 20',kind:'scoring',desc:"Gooi 99 pijlen op de 20. Tel triples en enkele 20's.",config:{target:20,darts:99}},
+  'ex-tactics':{name:'Tactics solo',kind:'tactics',desc:'Speel een tactics-potje (10 t/m 20 + bull) tegen de bot of solo en vul je MPR in.',config:{}},
+  'ex-finish121':{name:'Finish 121',kind:'checkout',desc:'Start op 121 en probeer in 9 pijlen uit te gooien. 10 pogingen.',config:{start:121,attempts:10,dartsPer:9}},
+  'ex-bobs27':{name:"Bob's 27",kind:'custom',desc:'Start met 27 punten. Gooi 3 pijlen op D1 t/m D20 en bull: elke raak = + de dubbelwaarde, geen raak = − de dubbelwaarde. Stop bij 0.',config:{unit:'punten',higherBetter:true}}
+};
+function openSetup(){
+  openModal(`<h3>Team opzetten</h3><div class="sub">Je wordt de eerste speler én captain.</div>${fld('Jouw naam',inp('name','','maxlength="40"'))}${fld('Kies een pincode',`<input name="pin" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="4 tot 8 cijfers">`,'Hiermee log je straks in op elk apparaat. Onthoud hem goed.')}${acts('Start')}`,async fd=>{
+    const name=String(fd.get('name')||'').trim(),pin=String(fd.get('pin')||'').trim();
+    if(!name)return'Vul je naam in.';if(!/^\d{4,8}$/.test(pin))return'Pincode: 4 tot 8 cijfers.';
+    if(playersList().length)return'Er is al een team aangemaakt. Log in met je naam.';
+    const pid=uid('p-'),now=new Date().toISOString();
+    const ph=await pinHash(pid,pin);
+    if(!(await save(()=>S.db.doc('players/'+pid).set({name,captain:true,pinHash:ph,archived:false,createdAt:now}))))return'Opslaan mislukt.';
+    if(!exList().length){for(const [id,e] of Object.entries(DEFAULT_EXERCISES)){await save(()=>S.db.doc('exercises/'+id).set({...e,archived:false,createdAt:now}))}}
+    storeSession(pid);S.tab='cap';S.capTab='spelers';toast('Team aangemaakt! Voeg nu je spelers toe.');return null;
+  });
+}
+
+/* ---------- actions ---------- */
+const ACT={
+  close:closeModal,
+  tab:d=>{S.tab=d.t;window.scrollTo(0,0);render()},
+  capTab:d=>{S.capTab=d.t;render()},
+  goCap:d=>{S.tab='cap';S.capTab=d.t;render()},
+  wk:d=>{S.weekOff+=+d.d;render()},
+  statsP:d=>{S.statsPlayer=d.id;render()},
+  range:d=>{S.statsRange=d.r;render()},
+  rank:d=>{S.rankSort=d.k;render()},
+  planP:d=>{S.planPlayer=d.id;render()},
+  planFor:d=>{S.planPlayer=d.id;S.capTab='plannen';render();window.scrollTo(0,0)},
+  statsFor:d=>{S.statsPlayer=d.id;S.tab='stats';render();window.scrollTo(0,0)},
+  enter:d=>openResult(d.item),
+  enterFree:()=>openResult(null),
+  editEx:d=>openExercise(d.id),
+  editPlayer:d=>openPlayer(d.id),
+  addItem:()=>openPlanItem(S.planPlayer,false),
+  newAvond:d=>openAvond(null,d.t),
+  viewAvond:d=>viewAvondModal(d.id),
+  editAvond:d=>{closeModal();openAvond(d.id)},
+  delAvond:d=>{closeModal();openConfirm('Deze avond en alle uitslagen verwijderen?',()=>save(()=>S.db.doc('avonden/'+d.id).delete()))},
+  startMeting:()=>{const pl=playersList();if(!pl.length){toast('Voeg eerst spelers toe.');return}const nr=metList().length,name=nr===0?'Nulmeting':'Hermeting '+nr,wi=weekInfo(S.weekOff);
+    openConfirm(`${name} starten voor ${wi.label} (${wi.range})? Alle ${pl.length} spelers krijgen het metingsplan in hun weekplan.`,startMeting,'Starten')},
+  addExtra:()=>{const p=me();if(p)openPlanItem(p.id,true)},
+  delExtra:d=>{const p=me();if(!p)return;const wk=weekInfo(S.weekOff).key,cur=planOf(p.id,wk);if(!cur)return;
+    openConfirm('Eigen oefening weghalen? Ingevulde resultaten blijven bewaard.',()=>save(()=>S.db.doc('plans/'+p.id+'_'+wk).set({playerId:p.id,week:wk,note:cur.note||'',items:cur.items.filter(i=>i.id!==d.id)})))},
+  useSuggest:async()=>{const p=me();if(!p)return;const wk=weekInfo(S.weekOff).key,cur=planOf(p.id,wk),sug=suggestPlan(p.id);if(!sug.length)return;
+    if(await save(()=>S.db.doc('plans/'+p.id+'_'+wk).set({playerId:p.id,week:wk,note:cur?.note||'',items:[...sug,...(cur?.items||[])],acceptedBy:'player'})))toast('Plan staat klaar. Succes! 🎯')},
+  suggest:()=>{const p=S.players[S.planPlayer];if(!p)return;const wk=weekInfo(S.weekOff).key,sug=suggestPlan(p.id);
+    if(!sug.length){toast('Geen passende oefeningen in de bibliotheek.');return}
+    openModal(`<h3>Voorstel voor ${esc(p.name)}</h3><div class="sub" style="margin-bottom:12px">Gebaseerd op de statistieken. Vink uit wat je niet wilt.</div>${suggestList(sug,true)}${acts('Toevoegen aan plan')}`,async fd=>{
+      const pick=fd.getAll('s').map(Number).map(i=>sug[i]).filter(Boolean);if(!pick.length)return'Vink minimaal één oefening aan.';
+      const cur=planOf(p.id,wk);
+      const ok=await save(()=>S.db.doc('plans/'+p.id+'_'+wk).set({playerId:p.id,week:wk,note:cur?.note||'',items:[...(cur?.items||[]),...pick]}));return ok?null:'Opslaan mislukt.'})},
+  planNote:openPlanNote,
+  login:d=>openLogin(d.id),
+  setup:openSetup,
+  logout:()=>{storeSession(null);S.tab='week';render();toast('Uitgelogd.')},
+  delRes:d=>openConfirm('Dit resultaat wordt verwijderd.',()=>save(()=>S.db.doc('results/'+d.id).delete())),
+  delItem:d=>{const p=S.players[S.planPlayer],wk=weekInfo(S.weekOff).key,cur=planOf(p.id,wk);if(!cur)return;
+    openConfirm('Oefening uit het weekplan halen? Ingevulde resultaten blijven bewaard.',()=>save(()=>S.db.doc('plans/'+p.id+'_'+wk).set({playerId:p.id,week:wk,note:cur.note||'',items:cur.items.filter(i=>i.id!==d.id)})))},
+  copyPrev:async()=>{const p=S.players[S.planPlayer],wk=weekInfo(S.weekOff).key,prev=planOf(p.id,weekInfo(S.weekOff-1).key);if(!prev)return;
+    const items=prev.items.filter(i=>!i.extra&&!i.meting).map(i=>({...i,id:uid('i')}));if(!items.length){toast('Vorige week had alleen eigen extra\'s.');return}if(await save(()=>S.db.doc('plans/'+p.id+'_'+wk).set({playerId:p.id,week:wk,note:'',items})))toast('Plan gekopieerd.')},
+  archEx:d=>{closeModal();openConfirm('Oefening verwijderen? Oude resultaten blijven in de statistieken.',()=>save(()=>S.db.doc('exercises/'+d.id).update({archived:true})))},
+  archPlayer:d=>{closeModal();openConfirm('Speler verwijderen uit het team?',()=>save(()=>S.db.doc('players/'+d.id).update({archived:true,uid:null})))},
+};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const f=ACT[b.dataset.act];if(f){e.preventDefault();f(b.dataset,b)}});
+
+/* ---------- boot ---------- */
+(async()=>{
+  if(typeof FIREBASE_CONFIG==='undefined'){S.fatal='FIREBASE_CONFIG ontbreekt bovenaan het bestand.';render();return}
+  if(!FIREBASE_CONFIG.apiKey||!FIREBASE_CONFIG.projectId){S.fatal='<b>Nog niet gekoppeld aan Firebase.</b><br><br>Open dit bestand in een teksteditor en plak je <code>firebaseConfig</code> bovenaan bij FIREBASE_CONFIG. Zie de installatie-stappen.';render();return}
+  if(typeof firebase==='undefined'){S.fatal='Firebase kon niet geladen worden. Controleer je internetverbinding en herlaad de pagina.';render();return}
+  const timer=setTimeout(()=>{S.loadNote='De gegevens zijn nog niet bereikbaar. Controleer je verbinding; de pagina blijft het proberen.';render()},10000);
+  let db;
+  try{
+    firebase.initializeApp(FIREBASE_CONFIG);
+    await firebase.auth().signInAnonymously();
+    db=firebase.firestore();
+    try{db.settings({ignoreUndefinedProperties:true})}catch(e){}
+  }catch(e){clearTimeout(timer);S.fatal='Verbinden met Firebase lukt niet ('+esc(e&&e.code||e&&e.message||'fout')+'). Staat <b>Anoniem inloggen</b> aan bij Authentication?';render();return}
+  S.db=db;
+  S.session=loadSession();
+  S.boot=true;
+  const done=()=>{if(Object.values(S.confirmed).every(Boolean)){clearTimeout(timer);if(S.loadNote){S.loadNote=''}}};
+  const sub=(name,apply)=>db.collection(name).onSnapshot(snap=>{apply(snap.docs.map(d=>({id:d.id,...d.data()})));S.ready[name]=true;if(!snap.metadata.fromCache)S.confirmed[name]=true;done();if(!MODAL)render();else{renderNav()}},err=>{S.ready[name]=true;S.confirmed[name]=true;done();S.loadNote='Niet alle gegevens konden geladen worden ('+(err&&err.code||'fout')+').';render()});
+  sub('players',a=>{S.players=Object.fromEntries(a.map(x=>[x.id,x]))});
+  sub('exercises',a=>{S.exercises=Object.fromEntries(a.map(x=>[x.id,x]))});
+  sub('plans',a=>{S.plans=Object.fromEntries(a.map(x=>[x.id,x]))});
+  sub('results',a=>{S.results=a});
+  sub('avonden',a=>{S.avonden=Object.fromEntries(a.map(x=>[x.id,x]))});
+  sub('metingen',a=>{S.metingen=Object.fromEntries(a.map(x=>[x.id,x]))});
+  render();
+})();
+// re-render after modal closes so fresh data shows
+new MutationObserver(()=>{if(!$('#modal').classList.contains('open'))render()}).observe($('#modal'),{attributes:true,attributeFilter:['class']});
+</script>
+</body>
+</html>
