@@ -512,6 +512,11 @@ function viewStats(mp){
 const METRICS=[['avg','3-dart gem.',s=>s.avg,v=>fmt(v)],['f9','First 9',s=>s.f9,v=>fmt(v)],['co','Checkout %',s=>s.coPct,v=>pct(v)],['dbl','Dubbel %',s=>s.dblPct,v=>pct(v)],['mpr','Tactics MPR',s=>s.mpr,v=>fmt(v,2)],['t180','180s',s=>s.t180||null,v=>v==null?'0':String(v)],['tr','Trainingen 4 wk',(s,p)=>trainings4w(p.id),v=>String(v??0)],['dw','Onderling gewonnen',(s,p)=>duelList().filter(m=>m.sides.some(x=>x.pid===p.id&&x.won===true)).length,v=>String(v??0)],['mw','Competitie gewonnen',(s,p)=>matchStats(p.id,'competitie').won,v=>String(v??0)],['mavg','Wedstrijd gem.',(s,p)=>matchStats(p.id,'competitie').avg,v=>fmt(v)],['tw','Trainingsavond winst',(s,p)=>matchStats(p.id,'training').won,v=>String(v??0)]];
 function viewTeam(){
   const pl=playersList();if(!pl.length)return `<div class="empty">Nog geen spelers.</div>`;
+  const seg=`<div class="seg"><button class="${S.teamTab!=='duels'?'on':''}" data-act="teamTab" data-t="main">Team</button><button class="${S.teamTab==='duels'?'on':''}" data-act="teamTab" data-t="duels">⚔️ Onderling</button></div>`;
+  if(S.teamTab==='duels')return seg+viewDuels();
+  return seg+viewTeamMain(pl);
+}
+function viewTeamMain(pl){
   const wk=weekInfo(0).key;
   const all=pl.map(p=>({p,s:statsFor(p.id,'all')}));
   let legs=0,avgS=0,dad=0,co=0,t180=0,tot=0,dn=0;
@@ -521,7 +526,7 @@ function viewTeam(){
   const rows=all.map(o=>({...o,v:m[2](o.s,o.p)})).sort((a,b)=>(b.v??-1)-(a.v??-1));
   h+=`<h2>Ranglijst</h2><div class="chips">${METRICS.map(x=>`<button class="chip ${x[0]===m[0]?'on':''}" data-act="rank" data-k="${x[0]}">${x[1]}</button>`).join('')}</div>`;
   h+=`<div class="card"><table class="rank">${rows.map((r,i)=>`<tr><td style="width:38px"><span class="pos ${r.v!=null&&i<3?'p'+(i+1):''}">${i+1}</span></td><td class="b">${esc(r.p.name)}${r.p.id===me()?.id?' <span class="badge">jij</span>':''}</td><td class="n">${m[3](r.v)}</td></tr>`).join('')}</table></div>`;
-  h+=duelsHtml();
+  {const ds=duelList();if(ds.length)h+=`<h2>Onderlinge potjes</h2><div class="card list">${ds.slice(0,3).map(duelRow).join('')}<div class="it"><button class="btn sm ghost grow" data-act="teamTab" data-t="duels">Alle onderlinge statistieken ›</button></div></div>`}
   h+=doubleMatrixHtml();
   h+=`<h2>Deze week getraind</h2><div class="card list">${pl.map(p=>{const pp=planProgress(p.id,wk);return `<div class="it"><div style="width:110px" class="b">${esc(p.name)}</div><div class="grow">${bar(pp.tot?pp.dn/pp.tot*100:0)}</div><div class="sm" style="width:44px;text-align:right">${pp.tot?pp.dn+'/'+pp.tot:'—'}</div></div>`}).join('')}</div>`;
   return h;
@@ -1051,10 +1056,62 @@ function viewDuel(id){
    <div class="acts"><button type="button" class="btn" data-act="close">Sluiten</button></div>`,async()=>null);
 }
 function duelRecordHtml(pid){
-  const ds=duelList().filter(m=>m.sides.some(s=>s.pid===pid));if(!ds.length)return'';
-  const per={};let w=0,l=0;
-  ds.forEach(m=>{const me_=m.sides.find(s=>s.pid===pid),o=m.sides.find(s=>s!==me_);const key=o.pid||o.name;const x=per[key]||(per[key]={name:sideName(o),w:0,l:0,n:0});x.n++;if(me_.won===true){x.w++;w++}else if(me_.won===false){x.l++;l++}});
-  return `<h2>Onderlinge potjes <small>${w}–${l} gewonnen</small></h2><div class="card list">${Object.values(per).map(x=>`<div class="it"><div class="grow b">tegen ${esc(x.name)}</div><div>${x.w}–${x.l}${x.n>x.w+x.l?` <span class="xs mut">(+${x.n-x.w-x.l} oud)</span>`:''}</div></div>`).join('')}${ds.slice(0,5).map(duelRow).join('')}</div>`;
+  const s=duelStats(pid);if(!s.played)return'';
+  const ds=duelList().filter(m=>m.sides.some(x=>x.pid===pid));
+  let h=`<h2>Onderling <small>${s.won}–${s.lost}${s.streak>1?' · 🔥 '+s.streak+' op rij':''}</small></h2><div class="tiles t4">${tile(s.winPct==null?'—':fmt(s.winPct,0)+'%','Win %')}${tile(fmt(s.avg),'Gem. onderling')}${tile(fmt(s.bestAvg),'Hoogste gem.')}${tile(s.coPct==null?'—':fmt(s.coPct,0)+'%','Checkout')}${tile(s.legPct==null?'—':fmt(s.legPct,0)+'%','Legs gewonnen')}${tile(s.t180,'180s')}${tile(s.hf??'—','Hoogste finish')}${tile(s.longest+'×','Langste reeks')}</div>`;
+  h+=`<div class="card list" style="margin-top:8px">${Object.values(s.opp).map(x=>{const ma=x.avgL?x.avgSum/x.avgL:null,oa=x.oAvgL?x.oAvgSum/x.oAvgL:null;return `<div class="it"><div class="grow"><div class="b">tegen ${esc(x.name)}</div><div class="xs mut">${x.n} potje${x.n>1?'s':''}${ma!=null?` · gem ${fmt(ma)} vs ${fmt(oa)}`:''}</div></div><div class="ttl" style="color:${x.w>x.l?'var(--grn)':x.w<x.l?'var(--red)':'var(--txt)'}">${x.w}–${x.l}</div></div>`}).join('')}</div>`;
+  h+=`<div class="card list">${ds.slice(0,5).map(duelRow).join('')}</div>`;
+  return h;
+}
+
+/* ---------- onderlinge statistieken ---------- */
+function duelStats(pid){
+  const ds=duelList().filter(m=>m.sides.some(s=>s.pid===pid)).slice().reverse();// oud -> nieuw
+  const o={played:0,won:0,lost:0,legsFor:0,legsAg:0,legsKnown:0,avgL:0,avgSum:0,f9L:0,f9Sum:0,dad:0,co:0,t180:0,t140:0,t100:0,hf:null,best:null,bestAvg:null,bestMpr:null,streak:0,longest:0,opp:{}};
+  ds.forEach(m=>{const me_=m.sides.find(s=>s.pid===pid),ot=m.sides.find(s=>s!==me_);const v=me_.values||{};o.played++;
+    const key=ot.pid||ot.name||'?';const op=o.opp[key]||(o.opp[key]={name:sideName(ot),pid:ot.pid,w:0,l:0,n:0,avgL:0,avgSum:0,oAvgL:0,oAvgSum:0});op.n++;
+    if(me_.won===true){o.won++;op.w++;o.streak++;o.longest=Math.max(o.longest,o.streak)}else if(me_.won===false){o.lost++;op.l++;o.streak=0}
+    if(me_.legs!=null&&ot.legs!=null){o.legsFor+=me_.legs;o.legsAg+=ot.legs;o.legsKnown++}
+    if(m.kind==='tactics'){if(v.mpr!=null)o.bestMpr=Math.max(o.bestMpr??0,v.mpr);return}
+    const L=Math.max(1,+v.legs||1);
+    if(v.avg!=null){o.avgL+=L;o.avgSum+=v.avg*L;op.avgL+=L;op.avgSum+=v.avg*L;o.bestAvg=Math.max(o.bestAvg??0,v.avg)}
+    const ov=ot.values||{};if(ov.avg!=null){const L2=Math.max(1,+ov.legs||1);op.oAvgL+=L2;op.oAvgSum+=ov.avg*L2}
+    if(v.first9!=null){o.f9L+=L;o.f9Sum+=v.first9*L}
+    if(v.dad){o.dad+=v.dad;o.co+=v.co||0}
+    o.t180+=+v.t180||0;o.t140+=+v.t140||0;o.t100+=+v.t100||0;
+    if(v.hf)o.hf=Math.max(o.hf||0,v.hf);if(v.best)o.best=o.best==null?v.best:Math.min(o.best,v.best);
+  });
+  o.winPct=o.won+o.lost?o.won/(o.won+o.lost)*100:null;o.legPct=o.legsFor+o.legsAg?o.legsFor/(o.legsFor+o.legsAg)*100:null;
+  o.avg=o.avgL?o.avgSum/o.avgL:null;o.f9=o.f9L?o.f9Sum/o.f9L:null;o.coPct=o.dad?o.co/o.dad*100:null;
+  return o;
+}
+const DMETRICS=[['winPct','Win %',s=>s.winPct,v=>v==null?'—':fmt(v,0)+'%'],['won','Gewonnen',s=>s.played?s.won:null,v=>v==null?'—':String(v)],['avg','Gem.',s=>s.avg,v=>fmt(v)],['bestAvg','Hoogste gem.',s=>s.bestAvg,v=>fmt(v)],['f9','First 9',s=>s.f9,v=>fmt(v)],['coPct','Checkout %',s=>s.coPct,v=>v==null?'—':fmt(v,0)+'%'],['legPct','Legs %',s=>s.legPct,v=>v==null?'—':fmt(v,0)+'%'],['t180','180s',s=>s.played?s.t180:null,v=>v==null?'—':String(v)],['hf','Hoogste finish',s=>s.hf,v=>v??'—'],['best','Beste leg',s=>s.best,v=>v==null?'—':v+' pijlen',true],['longest','Langste reeks',s=>s.played?s.longest:null,v=>v==null?'—':v+'×']];
+function viewDuels(){
+  const pl=playersList(),ds=duelList();
+  if(!ds.length)return `<div class="empty">Nog geen onderlinge potjes. Start er een via Mijn week → ▶ Training starten → 501 → Tegen teamgenoot.</div>`;
+  const all=pl.map(p=>({p,s:duelStats(p.id)})).filter(x=>x.s.played);
+  const m=DMETRICS.find(x=>x[0]===S.duelSort)||DMETRICS[0];
+  const rows=all.map(x=>({...x,v:m[2](x.s)})).sort((a,b)=>{if(a.v==null)return 1;if(b.v==null)return -1;return m[4]?a.v-b.v:b.v-a.v});
+  const known=ds.filter(d=>d.sides.some(s=>s.won!=null));
+  let legs=0,t180=0;ds.forEach(d=>d.sides.forEach(s=>{t180+=+(s.values||{}).t180||0}));known.forEach(d=>{legs+=(d.sides[0].legs||0)+(d.sides[1].legs||0)});
+  let h=`<div class="tiles t4">${tile(ds.length,'Potjes')}${tile(legs,'Legs')}${tile(t180,'180s')}${tile(all.length,'Spelers')}</div>`;
+  h+=`<h2>Ranglijst onderling</h2><div class="chips">${DMETRICS.map(x=>`<button class="chip ${x[0]===m[0]?'on':''}" data-act="dSort" data-k="${x[0]}">${x[1]}</button>`).join('')}</div>`;
+  h+=`<div class="card"><table class="rank">${rows.map((r,i)=>`<tr><td style="width:38px"><span class="pos ${r.v!=null&&i<3?'p'+(i+1):''}">${i+1}</span></td><td><div class="b">${esc(r.p.name)}${r.p.id===me()?.id?' <span class="badge">jij</span>':''}</div><div class="xs mut">${r.s.won}–${r.s.lost} · gem ${fmt(r.s.avg)}${r.s.streak>1?` · 🔥 ${r.s.streak} op rij`:''}</div></td><td class="n">${m[3](r.v)}</td></tr>`).join('')}</table></div>`;
+  // records
+  const rec=[];const best=(f,cmp)=>{let b=null;ds.forEach(d=>d.sides.forEach((s,i)=>{if(!s.pid)return;const v=f(s,d,i);if(v==null)return;if(!b||cmp(v,b.v))b={v,s,d,o:d.sides[1-i]}}));return b};
+  const r1=best((s,d)=>d.kind==='tactics'?null:s.values?.avg,(a,b)=>a>b);if(r1)rec.push(`🔥 <b>Hoogste gemiddelde</b>: ${esc(sideName(r1.s))} ${fmt(r1.v)} <span class="mut">tegen ${esc(sideName(r1.o))}, ${fdate(r1.d.date)}</span>`);
+  const r2=best(s=>s.values?.hf||null,(a,b)=>a>b);if(r2)rec.push(`💥 <b>Hoogste finish</b>: ${esc(sideName(r2.s))} ${r2.v} <span class="mut">tegen ${esc(sideName(r2.o))}</span>`);
+  const r3=best(s=>s.values?.best||null,(a,b)=>a<b);if(r3)rec.push(`⚡ <b>Snelste leg</b>: ${esc(sideName(r3.s))} in ${r3.v} pijlen <span class="mut">tegen ${esc(sideName(r3.o))}</span>`);
+  const r4=best(s=>+s.values?.t180||null,(a,b)=>a>b);if(r4)rec.push(`💯 <b>Meeste 180's in één potje</b>: ${esc(sideName(r4.s))} ${r4.v}× <span class="mut">tegen ${esc(sideName(r4.o))}</span>`);
+  const r5=best((s,d,i)=>s.won===true&&s.legs!=null&&d.sides[1-i].legs!=null?s.legs-d.sides[1-i].legs:null,(a,b)=>a>b);if(r5)rec.push(`😤 <b>Grootste overwinning</b>: ${esc(sideName(r5.s))} ${r5.s.legs}–${r5.o.legs} <span class="mut">tegen ${esc(sideName(r5.o))}</span>`);
+  const r6=best((s,d)=>d.kind==='tactics'?s.values?.mpr:null,(a,b)=>a>b);if(r6)rec.push(`🎯 <b>Hoogste MPR (tactics)</b>: ${esc(sideName(r6.s))} ${fmt(r6.v,2)}`);
+  const ls=all.slice().sort((a,b)=>b.s.longest-a.s.longest)[0];if(ls&&ls.s.longest>1)rec.push(`🏆 <b>Langste winstreeks</b>: ${esc(ls.p.name)} ${ls.s.longest}× op rij`);
+  if(rec.length)h+=`<h2>Records</h2><div class="card list">${rec.map(x=>`<div class="it sm">${x}</div>`).join('')}</div>`;
+  // head-to-head matrix
+  const ps=all.map(x=>x.p);
+  if(ps.length>1){h+=`<h2>Onderling tegen elkaar <small>winst–verlies per rij</small></h2><div class="card"><div class="mx"><table class="matrix"><tr><th></th>${ps.map(p=>`<th>${esc(p.name)}</th>`).join('')}</tr>${ps.map(a=>{const op=duelStats(a.id).opp;return `<tr><th class="pn">${esc(a.name)}</th>${ps.map(b=>{if(a.id===b.id)return `<td class="mut">—</td>`;const x=op[b.id];if(!x||!x.n)return `<td class="mut">·</td>`;const t=x.w+x.l;const c=t?(x.w>x.l?'rgba(47,179,107,.45)':x.w<x.l?'rgba(224,80,63,.35)':'var(--card2)'):'var(--card2)';return `<td style="background:${c}">${x.w}–${x.l}</td>`}).join('')}</tr>`}).join('')}</table></div></div>`}
+  h+=`<h2>Alle potjes</h2><div class="card list">${ds.slice(0,30).map(duelRow).join('')}</div>`;
+  return h;
 }
 
 /* ---------- stap 3: zelf scoren ---------- */
@@ -1379,6 +1436,8 @@ const GACT={
   resume:()=>openGame(),
   avLive:d=>avLive(d.slot),
   viewDuel:d=>viewDuel(d.id),
+  teamTab:d=>{S.teamTab=d.t;window.scrollTo(0,0);render()},
+  dSort:d=>{S.duelSort=d.k;render()},
 };
 
 /* ---------- demo-modus (testversie zonder Firebase) ---------- */
