@@ -457,7 +457,7 @@ function viewWeek(p){
   let h=`<div class="row between" style="margin-bottom:10px"><div><div class="sub">Hoi · <a href="#" data-act="logout" style="color:var(--mut)">wissel speler</a></div><div class="ttl" style="font-size:21px">${esc(p.name)}</div></div>${tot?`<div style="text-align:right"><div class="ttl">${dn}/${tot}</div><div class="sub">gedaan</div></div>`:''}</div>`;
   h+=weekbar();
   if(tot)h+=`<div style="margin:-4px 0 14px">${bar(dn/tot*100)}</div>`;
-  if(S.game&&!S.game.ended)h+=`<div class="card" style="border-color:var(--grn)"><div class="row between"><div><div class="b">Lopend: ${S.game.kind==='drill'?esc(S.game.ex.name):S.game.kind==='tactics'?'Tactics':S.game.start}</div><div class="sm mut">${S.game.kind==='drill'?esc(S.game.name):esc(S.game.sides.map(x=>x.name).join(' vs '))}</div></div><button class="btn sm" data-act="resume">Verder spelen</button></div></div>`;
+  if(S.game&&!S.game.saved&&!S.game.ctx)h+=`<div class="card" style="border-color:${gUnsavedDone()?'var(--gold)':'var(--grn)'}"><div class="row between"><div><div class="b">${gUnsavedDone()?'⚠️ Nog niet opgeslagen: ':'Lopend: '}${S.game.kind==='drill'?esc(S.game.ex.name):S.game.kind==='tactics'?'Tactics':S.game.start}</div><div class="sm mut">${S.game.kind==='drill'?esc(S.game.name):esc(S.game.sides.map(x=>x.name).join(' vs '))}</div></div><button class="btn sm" data-act="resume">${gUnsavedDone()?'Bekijk & opslaan':'Verder spelen'}</button></div></div>`;
   if(plan?.note)h+=`<div class="card capnote"><div class="lbl">Van de captain</div>${esc(plan.note)}</div>`;
   const card=it=>{
     const ex=S.exercises[it.exerciseId],t=Math.max(1,+it.times||1),d=doneCount(p.id,wi.key,it),ok=d>=t;
@@ -599,6 +599,7 @@ function render(){
   S.captain=!!(mp&&mp.captain);
   $('#hdrsub').textContent=S.captain?'Captain-modus':(mp?mp.name:'Training · Statistieken · Team');
   let h='';
+  if(S.game&&!S.game.saved&&!S.game.ctx&&gUnsavedDone()&&S.tab!=='week')h+=`<div class="note">⚠️ Je hebt een gespeeld potje dat nog niet is opgeslagen. <a href="#" data-act="resume" style="color:inherit;font-weight:700">Bekijk & opslaan</a></div>`;
   if(S.demo)h+=`<div class="note"><b>Testversie</b>: voorbeelddata die alleen op dit apparaat blijft. Pincodes: Otte 1234 (captain), Piet 1111, Kees 2222, Bas 3333, Rik 4444. <a href="#" data-act="demoReset" style="color:inherit">Reset</a></div>`;
   if(S.loadNote)h+=`<div class="note">${esc(S.loadNote)}</div>`;
   if(S.tab==='cap'&&!S.captain)S.tab='week';
@@ -1007,6 +1008,7 @@ async function copyRoundup(){
   toast('Kopiëren lukte niet automatisch: selecteer de tekst en kopieer handmatig.');
 }
 
+function gUnsavedDone(){const g=S.game;if(!g||g.saved)return false;return g.kind==='drill'?(g.ended||drillInfo(g).done):!!g.ended}
 /* ---------- onderlinge potjes (duels) ---------- */
 function duelList(){
   const out={};
@@ -1222,7 +1224,7 @@ function drillValues(g){
 /* -- start, render, opslaan -- */
 function startExercise(exId,itemId){
   const ex=S.exercises[exId],p=me();if(!ex||!p)return;
-  if(S.game&&!S.game.ended){toast('Er loopt nog een potje.');openGame();return}
+  if(S.game&&!S.game.saved){toast(gUnsavedDone()?'Sla eerst je vorige potje op.':'Er loopt nog een potje.');openGame();return}
   if(ex.kind==='x01'||ex.kind==='tactics')return openScorerSetup(ex.kind,itemId);
   const wk=weekInfo(S.weekOff).key;let cfg=Object.assign({},ex.config||{});
   if(itemId){const it=(planOf(p.id,wk)?.items||[]).find(x=>x.id===itemId);if(it)cfg=itemCfg(it)}
@@ -1232,12 +1234,12 @@ function startExercise(exId,itemId){
 }
 function openStartPicker(){
   const exs=exList().filter(canPlay);if(!exs.length){toast('Geen oefeningen met teller.');return}
-  if(S.game&&!S.game.ended){openGame();return}
+  if(S.game&&!S.game.saved){openGame();return}
   openModal(`<h3>▶ Training starten</h3><div class="sub">Kies wat je gaat gooien. De app telt mee en slaat alles op.</div><div style="margin-top:12px">${exs.map(e=>`<button type="button" class="btn ghost wide" style="margin-bottom:8px;text-align:left;display:flex;justify-content:space-between" data-act="pickEx" data-id="${esc(e.id)}"><span><b>${esc(e.name)}</b></span><span class="mut sm">${KINDS[e.kind]}</span></button>`).join('')}</div><div class="acts"><button type="button" class="btn ghost" data-act="close">Annuleren</button></div>`,async()=>null);
 }
 function openScorerSetup(kind,itemId){
   const p=me();if(!p){toast('Log eerst in.');return}
-  if(S.game&&!S.game.ended){openGame();return}
+  if(S.game&&!S.game.saved){openGame();return}
   const others=playersList().filter(x=>x.id!==p.id),tac=kind==='tactics';
   openModal(`<h3>${tac?'🎯 Tactics spelen':'🎯 501 spelen'}</h3><div class="sub">De statistieken worden automatisch opgeslagen${itemId?' bij je weekplan':''}.</div>
    <div class="seg" style="margin:12px 0 0"><label style="flex:1"><input type="radio" name="mode" value="solo" checked hidden><span class="segb">Solo</span></label><label style="flex:1"><input type="radio" name="mode" value="vs" hidden><span class="segb">Tegen teamgenoot</span></label></div>
