@@ -509,7 +509,7 @@ function viewStats(mp){
   return h;
 }
 
-const METRICS=[['avg','3-dart gem.',s=>s.avg,v=>fmt(v)],['f9','First 9',s=>s.f9,v=>fmt(v)],['co','Checkout %',s=>s.coPct,v=>pct(v)],['dbl','Dubbel %',s=>s.dblPct,v=>pct(v)],['mpr','Tactics MPR',s=>s.mpr,v=>fmt(v,2)],['t180','180s',s=>s.t180||null,v=>v==null?'0':String(v)],['tr','Trainingen 4 wk',(s,p)=>trainings4w(p.id),v=>String(v??0)],['mw','Partijen gewonnen',(s,p)=>matchStats(p.id,'competitie').won,v=>String(v??0)],['mavg','Wedstrijd gem.',(s,p)=>matchStats(p.id,'competitie').avg,v=>fmt(v)],['tw','Trainingsavond winst',(s,p)=>matchStats(p.id,'training').won,v=>String(v??0)]];
+const METRICS=[['avg','3-dart gem.',s=>s.avg,v=>fmt(v)],['f9','First 9',s=>s.f9,v=>fmt(v)],['co','Checkout %',s=>s.coPct,v=>pct(v)],['dbl','Dubbel %',s=>s.dblPct,v=>pct(v)],['mpr','Tactics MPR',s=>s.mpr,v=>fmt(v,2)],['t180','180s',s=>s.t180||null,v=>v==null?'0':String(v)],['tr','Trainingen 4 wk',(s,p)=>trainings4w(p.id),v=>String(v??0)],['dw','Onderling gewonnen',(s,p)=>duelList().filter(m=>m.sides.some(x=>x.pid===p.id&&x.won===true)).length,v=>String(v??0)],['mw','Competitie gewonnen',(s,p)=>matchStats(p.id,'competitie').won,v=>String(v??0)],['mavg','Wedstrijd gem.',(s,p)=>matchStats(p.id,'competitie').avg,v=>fmt(v)],['tw','Trainingsavond winst',(s,p)=>matchStats(p.id,'training').won,v=>String(v??0)]];
 function viewTeam(){
   const pl=playersList();if(!pl.length)return `<div class="empty">Nog geen spelers.</div>`;
   const wk=weekInfo(0).key;
